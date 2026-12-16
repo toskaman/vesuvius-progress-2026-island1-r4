@@ -2,7 +2,7 @@
   "schema": "vesuvius-progress-island1-r4-release-v1",
   "status": "R4_0_PUBLIC_RELEASE_READY",
   "package": "vesuvius-progress-2026-island1-r4",
-  "created_at_utc": "2026-12-16T15:02:30Z",
+  "created_at_utc": "2026-12-16T15:03:14Z",
   "publication_status": "published on GitHub (toskaman/vesuvius-progress-2026-island1-r4, release v1.0.0); prize form not submitted",
   "environment": {
     "python": "3.14.4",
@@ -37,6 +37,11 @@
   },
   "weights_verified": true,
   "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 142,
+      "sha256": "b76d7b70b190b461428aa0e177af4afc084eb7173f09db3b2d2e452e0a5203ce"
+    },
     {
       "path": ".gitignore",
       "bytes": 145,
@@ -269,8 +274,8 @@
     },
     {
       "path": "repro/verify_release.py",
-      "bytes": 17634,
-      "sha256": "e70cadcc648495ba8e7c9b5389f49992dc53737afd72e23c70acd232a587ec81"
+      "bytes": 18001,
+      "sha256": "3c5e385eda05cf023528ae5545ec0d0548d60274ac76e7e54e7fc6cd89842df2"
     },
     {
       "path": "results/figures/patch_sensitivity.svg",

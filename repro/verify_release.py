@@ -80,10 +80,15 @@ def check_checksums(errors: list[str], checked: int) -> int:
             continue
         digest, rel = parts
         listed[rel] = digest
+    excluded_dirs = {".git", "__pycache__", ".pytest_cache"}
     actual_files = sorted(
         p.relative_to(ROOT).as_posix()
         for p in ROOT.rglob("*")
-        if p.is_file() and p.name != "CHECKSUMS.sha256" and "__pycache__" not in p.parts
+        if p.is_file()
+        and p.name != "CHECKSUMS.sha256"
+        and not any(part in excluded_dirs for part in p.relative_to(ROOT).parts)
+        and p.suffix not in {".pyc", ".pyo"}
+        and not p.name.endswith(".partial")
     )
     extra = sorted(set(actual_files) - set(listed))
     missing = sorted(set(listed) - set(actual_files))
@@ -122,7 +127,10 @@ def check_files(errors: list[str]) -> None:
     for path in ROOT.rglob("*"):
         if not path.is_file():
             continue
-        if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
+        rel_parts = path.relative_to(ROOT).parts
+        if any(part in {".git", "__pycache__", ".pytest_cache"} for part in rel_parts):
+            continue
+        if path.suffix in {".pyc", ".pyo"} or path.name.endswith(".partial"):
             continue
         if path.suffix.lower() in FORBIDDEN_SUFFIXES:
             errors.append(f"forbidden raw/data file extension: {path.relative_to(ROOT)}")
