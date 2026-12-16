@@ -1,0 +1,11 @@
+{
+  "schema": "r4-1-status-public-v1",
+  "as_of_utc": "2026-12-16T14:52:24Z",
+  "status": "NOT_REPORTED_IN_THIS_RELEASE",
+  "reported_in_metrics": false,
+  "note": "R4.1 (seed + grown) is a pre-registered follow-up. It was not complete when this R4.0 release snapshot was built, so no R4.1 score or comparison is claimed here. See the source R4_1_PLAN.md for the frozen protocol.",
+  "observed_backend_pipeline_status": "RUNNING seed=13 attempt=1 fresh",
+  "observed_seed13_update_rows": 404,
+  "pherc0139_evaluated": false,
+  "holdout_evaluated": false
+}

@@ -1,0 +1,143 @@
+{
+  "schema": "r4-0-sensitivity-public-v1",
+  "generated_at_utc": "2026-12-16T14:52:24Z",
+  "status": "SECONDARY_SENSITIVITY_DONE",
+  "secondary": true,
+  "selection_rule": "top_ink_on_256_tile_grid_v1",
+  "tile_grid_vox": 256,
+  "requested_tiles": 32,
+  "partition": "validation",
+  "scroll": "PHerc1667",
+  "bootstrap_draws": 1000,
+  "bootstrap_seed": 13,
+  "bootstrap_block_side_vox": 1043,
+  "bootstrap_n_blocks": 34,
+  "bootstrap_average_precision_finite_draws": 950,
+  "bootstrap_note": "Secondary top-ink tile bootstrap: seed 13, 1000 draws, 1043-vox (2.502157 mm) blocks; 950/1000 draws have finite AP (some resamples lack positive points).",
+  "spacing_um": 2.399,
+  "weights": "teacher",
+  "caveat": "SECONDARY ONLY: the same 32 tiles with the highest ink prevalence on a 256-vox grid are scored at patch 256 and 512. Top-ink selection inflates prevalence; these numbers are NOT comparable with the primary all-1,891-tile patch-128 result and are NOT holdout.",
+  "per_patch": {
+    "256": {
+      "n_seeds": 3,
+      "tiles_evaluated": 32,
+      "points_scored": 14996,
+      "average_precision": {
+        "n": 3,
+        "mean": 0.9775485271754644,
+        "std_sample": 0.001653582131067556,
+        "min": 0.9761998409199786,
+        "max": 0.9793933906585979
+      },
+      "best_f0_5": {
+        "n": 3,
+        "mean": 0.9816444796571471,
+        "std_sample": 0.0002421661061895094,
+        "min": 0.9813778990450205,
+        "max": 0.9818508829300197
+      },
+      "f0_5_at_0_5": {
+        "n": 3,
+        "mean": 0.9226071147765068,
+        "std_sample": 0.017795134231140913,
+        "min": 0.9058448496936886,
+        "max": 0.9412808006587698
+      },
+      "seeds": [
+        {
+          "seed": 13,
+          "patch_side": 256,
+          "tiles_evaluated": 32,
+          "points_scored": 14996,
+          "average_precision": 0.9761998409199786,
+          "best_f0_5": 0.981704656996401,
+          "f0_5_at_0_5": 0.9058448496936886,
+          "validation_status": "EVAL_PARTIAL"
+        },
+        {
+          "seed": 27,
+          "patch_side": 256,
+          "tiles_evaluated": 32,
+          "points_scored": 14996,
+          "average_precision": 0.9793933906585979,
+          "best_f0_5": 0.9818508829300197,
+          "f0_5_at_0_5": 0.9412808006587698,
+          "validation_status": "EVAL_PARTIAL"
+        },
+        {
+          "seed": 42,
+          "patch_side": 256,
+          "tiles_evaluated": 32,
+          "points_scored": 14996,
+          "average_precision": 0.9770523499478168,
+          "best_f0_5": 0.9813778990450205,
+          "f0_5_at_0_5": 0.920695693977062,
+          "validation_status": "EVAL_PARTIAL"
+        }
+      ]
+    },
+    "512": {
+      "n_seeds": 3,
+      "tiles_evaluated": 32,
+      "points_scored": 14996,
+      "average_precision": {
+        "n": 3,
+        "mean": 0.9770976498238994,
+        "std_sample": 0.0012808232220345688,
+        "min": 0.9759342524789618,
+        "max": 0.9784701633226374
+      },
+      "best_f0_5": {
+        "n": 3,
+        "mean": 0.9817875700535064,
+        "std_sample": 0.00017339893618837152,
+        "min": 0.9816218574466925,
+        "max": 0.9819677489649161
+      },
+      "f0_5_at_0_5": {
+        "n": 3,
+        "mean": 0.9216147640595244,
+        "std_sample": 0.020253981348834705,
+        "min": 0.9030561122244489,
+        "max": 0.9432191089233876
+      },
+      "seeds": [
+        {
+          "seed": 13,
+          "patch_side": 512,
+          "tiles_evaluated": 32,
+          "points_scored": 14996,
+          "average_precision": 0.976888533670099,
+          "best_f0_5": 0.9817731037489102,
+          "f0_5_at_0_5": 0.9030561122244489,
+          "validation_status": "EVAL_PARTIAL"
+        },
+        {
+          "seed": 27,
+          "patch_side": 512,
+          "tiles_evaluated": 32,
+          "points_scored": 14996,
+          "average_precision": 0.9784701633226374,
+          "best_f0_5": 0.9819677489649161,
+          "f0_5_at_0_5": 0.9432191089233876,
+          "validation_status": "EVAL_PARTIAL"
+        },
+        {
+          "seed": 42,
+          "patch_side": 512,
+          "tiles_evaluated": 32,
+          "points_scored": 14996,
+          "average_precision": 0.9759342524789618,
+          "best_f0_5": 0.9816218574466925,
+          "f0_5_at_0_5": 0.9185690710307365,
+          "validation_status": "EVAL_PARTIAL"
+        }
+      ]
+    }
+  },
+  "governance": {
+    "pherc0139_evaluated": false,
+    "holdout_evaluated": false,
+    "paris4_accessed": false
+  }
+}

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pyo
+*.partial
+.pytest_cache/
+.git/
+# Large weight files are published as GitHub Release assets, not git blobs.
+weights/*.pt

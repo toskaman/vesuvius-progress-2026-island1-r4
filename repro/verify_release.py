@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""Offline, stdlib-only verification of the public release package.
+
+Checks:
+- CHECKSUMS.sha256 covers every package file (except CHECKSUMS.sha256 itself);
+- no raw scan/label/coordinate file extensions are present;
+- public R4.0 results are finite, complete (3 seeds, 1,891 tiles, 158,385 points),
+  governance flags are clear (zero PHerc0139/holdout/Paris4), and aggregates
+  recompute from per-seed values;
+- secondary sensitivity is marked secondary and non-holdout;
+- exported weights match the recorded hashes; verification report is PASS and
+  asserts exact state-dict equality with the source checkpoints;
+- SVG figures are well-formed XML.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import statistics
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+CHUNKS = 8 * 1024 * 1024
+FORBIDDEN_SUFFIXES = {
+    ".zarr", ".tif", ".tiff", ".parquet", ".npy", ".npz", ".mrc", ".h5",
+    ".hdf5", ".raw", ".nii", ".jsonl", ".csv", ".png", ".jpg", ".jpeg",
+}
+WEIGHT_SEEDS = (13, 27, 42)
+WEIGHT_MAX_BYTES = 100 * 1024 * 1024
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(CHUNKS), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def read_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def finite(value: Any, name: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise AssertionError(f"{name}: expected number, got {value!r}")
+    out = float(value)
+    if not math.isfinite(out):
+        raise AssertionError(f"{name}: non-finite {value!r}")
+    return out
+
+
+def assert_close(actual: Any, expected: float, name: str, tol: float = 1e-6) -> None:
+    value = finite(actual, name)
+    if abs(value - expected) > tol:
+        raise AssertionError(f"{name}: {value} != {expected} (tol {tol})")
+
+
+def mean_std(values: list[float]) -> tuple[float, float]:
+    vals = [float(v) for v in values]
+    return sum(vals) / len(vals), statistics.stdev(vals)
+
+
+def check_checksums(errors: list[str], checked: int) -> int:
+    checksums_path = ROOT / "CHECKSUMS.sha256"
+    if not checksums_path.is_file():
+        errors.append("missing CHECKSUMS.sha256")
+        return checked
+    listed: dict[str, str] = {}
+    for line_no, line in enumerate(checksums_path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        parts = line.split("  ", 1)
+        if len(parts) != 2 or len(parts[0]) != 64:
+            errors.append(f"CHECKSUMS.sha256 malformed line {line_no}")
+            continue
+        digest, rel = parts
+        listed[rel] = digest
+    actual_files = sorted(
+        p.relative_to(ROOT).as_posix()
+        for p in ROOT.rglob("*")
+        if p.is_file() and p.name != "CHECKSUMS.sha256" and "__pycache__" not in p.parts
+    )
+    extra = sorted(set(actual_files) - set(listed))
+    missing = sorted(set(listed) - set(actual_files))
+    if extra:
+        errors.append(f"files not covered by CHECKSUMS.sha256: {extra[:10]}")
+    if missing:
+        errors.append(f"CHECKSUMS entries missing on disk: {missing[:10]}")
+    for rel in actual_files:
+        path = ROOT / rel
+        if rel not in listed:
+            continue
+        try:
+            digest = sha256_file(path)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{rel}: cannot hash ({exc})")
+            continue
+        checked += 1
+        if digest != listed[rel]:
+            errors.append(f"{rel}: SHA-256 mismatch")
+    manifest_path = ROOT / "MANIFEST.json"
+    if manifest_path.is_file():
+        try:
+            manifest = read_json(manifest_path)
+            if manifest.get("schema") != "vesuvius-progress-island1-r4-release-v1":
+                errors.append("MANIFEST.json: unexpected schema")
+            if manifest.get("status") != "R4_0_PUBLIC_RELEASE_READY":
+                errors.append("MANIFEST.json: unexpected status")
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"MANIFEST.json invalid: {exc}")
+    else:
+        errors.append("missing MANIFEST.json")
+    return checked
+
+
+def check_files(errors: list[str]) -> None:
+    for path in ROOT.rglob("*"):
+        if not path.is_file():
+            continue
+        if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
+            continue
+        if path.suffix.lower() in FORBIDDEN_SUFFIXES:
+            errors.append(f"forbidden raw/data file extension: {path.relative_to(ROOT)}")
+        if path.suffix == ".pt" and path.parent.name != "weights":
+            errors.append(f"unexpected .pt outside weights/: {path.relative_to(ROOT)}")
+
+
+def check_summary(errors: list[str], summary: dict[str, Any]) -> None:
+    if summary.get("schema") != "r4-0-3seed-summary-public-v1":
+        errors.append("summary: unexpected schema")
+    if summary.get("status") != "COMPLETE_3SEED":
+        errors.append("summary: status != COMPLETE_3SEED")
+    gov = summary.get("governance") or {}
+    for key in ("pherc0139_evaluated", "holdout_evaluated", "paris4_accessed", "raw_scans_redistributed", "labels_redistributed"):
+        if gov.get(key) is not False:
+            errors.append(f"summary governance.{key} must be false")
+    per_seed = summary.get("per_seed") or {}
+    if sorted(per_seed, key=int) != ["13", "27", "42"]:
+        errors.append("summary: seeds must be 13, 27, 42")
+    ap_vals: list[float] = []
+    f_vals: list[float] = []
+    fixed_vals: list[float] = []
+    eff_vals: list[float] = []
+    for seed in ("13", "27", "42"):
+        rec = per_seed.get(seed) or {}
+        if rec.get("status") != "R4_VALIDATION_PASS" or rec.get("validation_status") != "EVAL_PASS":
+            errors.append(f"seed {seed}: invalid status")
+        m = rec.get("metrics") or {}
+        v = rec.get("validation") or {}
+        ap = finite(m.get("average_precision"), f"seed {seed} AP")
+        f05 = finite(m.get("best_f0_5"), f"seed {seed} F0.5")
+        fixed = finite(m.get("f0_5_at_0_5"), f"seed {seed} F0.5@0.5")
+        finite(m.get("best_f0_5_threshold"), f"seed {seed} threshold")
+        if not (0.0 <= ap <= 1.0 and 0.0 <= f05 <= 1.0 and 0.0 <= fixed <= 1.0):
+            errors.append(f"seed {seed}: metric outside [0,1]")
+        for metric_name, ci_key, metric_value in (
+            ("average_precision", "average_precision_ci95", ap),
+            ("best_f0_5", "best_f0_5_ci95", f05),
+        ):
+            ci = m.get(ci_key)
+            if not isinstance(ci, list) or len(ci) != 2:
+                errors.append(f"seed {seed}: malformed {ci_key}")
+                continue
+            lo = finite(ci[0], f"seed {seed} {ci_key}[0]")
+            hi = finite(ci[1], f"seed {seed} {ci_key}[1]")
+            if not (0.0 <= lo <= metric_value <= hi <= 1.0):
+                errors.append(f"seed {seed}: {metric_name} {metric_value} outside CI [{lo}, {hi}]")
+        if v.get("scroll") != "PHerc1667" or v.get("partition") != "validation" or v.get("seed_only") is not True:
+            errors.append(f"seed {seed}: validation scope mismatch")
+        if int(v.get("tiles_evaluated", -1)) != 1891 or int(v.get("tiles_total", -1)) != 1891:
+            errors.append(f"seed {seed}: tile count mismatch")
+        if int(v.get("points_scored", -1)) != 158385 or int(v.get("points_total", -1)) != 158385:
+            errors.append(f"seed {seed}: point count mismatch")
+        if int(v.get("positive_points", -1)) != 63249 or int(v.get("negative_points", -1)) != 95136:
+            errors.append(f"seed {seed}: positive/negative mismatch")
+        if int(v.get("patch_side_vox", -1)) != 128 or int(v.get("max_crop_side_vox", -1)) != 1042:
+            errors.append(f"seed {seed}: patch/crop mismatch")
+        if finite(v.get("patch_side_mm"), "patch mm") > 2.5 or finite(v.get("max_crop_side_mm"), "max mm") > 2.5 + 1e-6:
+            errors.append(f"seed {seed}: exceeds 2.5 mm crop limit")
+        if int(v.get("block_side_vox", -1)) != 1043 or int(v.get("n_blocks", -1)) != 229:
+            errors.append(f"seed {seed}: bootstrap block mismatch")
+        if int(v.get("bootstrap_draws", -1)) != 1000 or int(v.get("finite_draws_average_precision", -1)) != 1000 or int(v.get("finite_draws_best_f0_5", -1)) != 1000:
+            errors.append(f"seed {seed}: bootstrap draws mismatch")
+        tr = rec.get("training") or {}
+        if int(tr.get("updates", -1)) != 2000 or tr.get("updates_contiguous_1_to_N") is not True:
+            errors.append(f"seed {seed}: update audit mismatch")
+        eff_vals.append(finite(tr.get("effective_training_seconds"), f"seed {seed} effective seconds"))
+        ap_vals.append(ap)
+        f_vals.append(f05)
+        fixed_vals.append(fixed)
+    if len(ap_vals) == 3:
+        aggregate = summary.get("aggregate") or {}
+        for key, vals in (("average_precision", ap_vals), ("best_f0_5", f_vals), ("f0_5_at_0_5", fixed_vals), ("effective_training_seconds", eff_vals)):
+            mean_v, std_v = mean_std(vals)
+            block = aggregate.get(key) or {}
+            assert_close(block.get("mean"), mean_v, f"aggregate.{key}.mean", 1e-9)
+            assert_close(block.get("std_sample"), std_v, f"aggregate.{key}.std_sample", 1e-9)
+        protocol = summary.get("validation_protocol") or {}
+        if int(protocol.get("tiles", -1)) != 1891 or int(protocol.get("points", -1)) != 158385:
+            errors.append("validation_protocol counts mismatch")
+        if int(protocol.get("patch_side_vox", -1)) != 128:
+            errors.append("validation_protocol patch mismatch")
+
+
+def check_sensitivity(errors: list[str], sens: dict[str, Any]) -> None:
+    if sens.get("status") != "SECONDARY_SENSITIVITY_DONE":
+        errors.append("sensitivity: unexpected status")
+    if sens.get("secondary") is not True:
+        errors.append("sensitivity: secondary flag missing")
+    if sens.get("bootstrap_seed") != 13 or sens.get("bootstrap_draws") != 1000:
+        errors.append("sensitivity: bootstrap seed/draws must be 13/1000")
+    if sens.get("bootstrap_block_side_vox") != 1043 or sens.get("bootstrap_n_blocks") != 34:
+        errors.append("sensitivity: bootstrap block geometry mismatch")
+    if sens.get("bootstrap_average_precision_finite_draws") != 950:
+        errors.append("sensitivity: bootstrap AP finite draws must be 950")
+    if "NOT holdout" not in str(sens.get("caveat", "")):
+        errors.append("sensitivity: caveat missing non-holdout statement")
+    gov = sens.get("governance") or {}
+    for key in ("pherc0139_evaluated", "holdout_evaluated", "paris4_accessed"):
+        if gov.get(key) is not False:
+            errors.append(f"sensitivity governance.{key} must be false")
+    per_patch = sens.get("per_patch") or {}
+    if sorted(per_patch, key=int) != ["256", "512"]:
+        errors.append("sensitivity: expected patch 256 and 512")
+    for patch, block in per_patch.items():
+        if int(block.get("n_seeds", -1)) != 3 or int(block.get("tiles_evaluated", -1)) != 32 or int(block.get("points_scored", -1)) != 14996:
+            errors.append(f"sensitivity patch {patch}: counts mismatch")
+        for metric in ("average_precision", "best_f0_5"):
+            mean_v = finite((block.get(metric) or {}).get("mean"), f"sensitivity {patch} {metric}.mean")
+            std_v = finite((block.get(metric) or {}).get("std_sample"), f"sensitivity {patch} {metric}.std")
+            if not (0.0 <= mean_v <= 1.0) or std_v < 0:
+                errors.append(f"sensitivity patch {patch} {metric}: value out of range")
+            seed_vals = [float(r[metric]) for r in block.get("seeds", [])]
+            if len(seed_vals) != 3:
+                errors.append(f"sensitivity patch {patch} {metric}: missing seed values")
+                continue
+            m2, s2 = mean_std(seed_vals)
+            assert_close(mean_v, m2, f"sensitivity {patch} {metric}.mean", 1e-9)
+            assert_close(std_v, s2, f"sensitivity {patch} {metric}.std", 1e-9)
+
+
+def check_weights(errors: list[str], verification: dict[str, Any]) -> None:
+    if verification.get("status") != "WEIGHTS_VERIFICATION_PASS":
+        errors.append("weights verification status is not PASS")
+    if verification.get("source_equivalence_checked") is not True:
+        errors.append("weights verification did not check source equivalence")
+    if verification.get("pherc0139_evaluated") is not False or verification.get("holdout_evaluated") is not False:
+        errors.append("weights verification governance flags invalid")
+    records = {int(r.get("seed", -1)): r for r in verification.get("seeds", [])}
+    if sorted(records) != list(WEIGHT_SEEDS):
+        errors.append("weights verification seed set mismatch")
+    for seed in WEIGHT_SEEDS:
+        rec = records.get(seed) or {}
+        if rec.get("status") != "PASS":
+            errors.append(f"weights seed {seed}: verification not PASS")
+        if rec.get("source_state_dict_equal") is not True:
+            errors.append(f"weights seed {seed}: source state dict not bitwise equal")
+        if int(rec.get("source_state_dict_tensors", -1)) != 319:
+            errors.append(f"weights seed {seed}: tensor count mismatch")
+        if rec.get("source_state_dict_max_abs_diff") != 0.0:
+            errors.append(f"weights seed {seed}: source max diff != 0")
+        forward = rec.get("forward") or {}
+        if forward.get("all_finite") is not True or not forward.get("output_shape"):
+            errors.append(f"weights seed {seed}: synthetic forward failed")
+        path = ROOT / "weights" / f"r4_0_seed{seed}_teacher.pt"
+        if not path.is_file():
+            errors.append(f"weights seed {seed}: missing file (download release assets into weights/)")
+            continue
+        size = path.stat().st_size
+        if size >= WEIGHT_MAX_BYTES:
+            errors.append(f"weights seed {seed}: file exceeds 100 MiB ({size} bytes)")
+        if size != int(rec.get("bytes", -1)):
+            errors.append(f"weights seed {seed}: size mismatch")
+        if sha256_file(path) != rec.get("sha256"):
+            errors.append(f"weights seed {seed}: SHA-256 mismatch")
+    seed13 = records.get(13) or {}
+    if seed13.get("source_forward_seed13_max_abs_diff") != 0.0 or seed13.get("source_forward_seed13_allclose_1e-6") is not True:
+        errors.append("weights seed 13: source forward equivalence failed")
+
+
+def check_aux(errors: list[str]) -> None:
+    for name in ("r4_0_config.json", "r4_0_training_diagnostics.json", "r4_1_status.json"):
+        try:
+            data = read_json(ROOT / "results" / name)
+            if not isinstance(data, dict) or not data.get("schema"):
+                errors.append(f"{name}: missing schema")
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{name}: invalid JSON ({exc})")
+    status = read_json(ROOT / "results" / "r4_1_status.json")
+    if status.get("status") != "NOT_REPORTED_IN_THIS_RELEASE" or status.get("reported_in_metrics") is not False:
+        errors.append("r4_1_status: R4.1 must not be reported in this release")
+    if status.get("pherc0139_evaluated") is not False or status.get("holdout_evaluated") is not False:
+        errors.append("r4_1_status: governance flags invalid")
+    figures = sorted((ROOT / "results" / "figures").glob("*.svg"))
+    if [p.name for p in figures] != ["patch_sensitivity.svg", "validation_summary.svg"]:
+        errors.append(f"figures: unexpected set {[p.name for p in figures]}")
+    for path in figures:
+        try:
+            ET.parse(path)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{path.name}: invalid XML ({exc})")
+    for required in ("README.md", "TECHNICAL_REPORT.md", "LIMITATIONS_AND_NEGATIVES.md", "SUBMISSION_GUIDE.md", "DISCORD_POST.md", "LICENSE", "THIRD_PARTY_NOTICES.md"):
+        if not (ROOT / required).is_file():
+            errors.append(f"missing required document {required}")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8") if (ROOT / "README.md").is_file() else ""
+    if "not holdout" not in readme.lower() and "not a holdout" not in readme.lower():
+        errors.append("README must state that results are not holdout")
+
+
+def main() -> int:
+    errors: list[str] = []
+    checked = 0
+    check_files(errors)
+    checked = check_checksums(errors, checked)
+    try:
+        summary = read_json(ROOT / "results" / "r4_0_3seed_summary.json")
+        check_summary(errors, summary)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"summary: cannot load ({exc})")
+    try:
+        sens = read_json(ROOT / "results" / "r4_0_sensitivity_summary.json")
+        check_sensitivity(errors, sens)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"sensitivity: cannot load ({exc})")
+    try:
+        verification = read_json(ROOT / "results" / "weights_verification.json")
+        check_weights(errors, verification)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"weights_verification: cannot load ({exc})")
+    try:
+        check_aux(errors)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"aux checks failed: {exc}")
+    result = {
+        "schema": "release-verify-result-v1",
+        "status": "RELEASE_VERIFY_PASS" if not errors else "RELEASE_VERIFY_FAIL",
+        "files_hashed": int(checked),
+        "error_count": len(errors),
+        "errors": errors,
+    }
+    print(json.dumps(result, indent=2))
+    return 0 if not errors else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

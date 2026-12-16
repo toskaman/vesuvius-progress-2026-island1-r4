@@ -1,0 +1,270 @@
+{
+  "schema": "r4-weights-verification-v1",
+  "status": "WEIGHTS_VERIFICATION_PASS",
+  "generated_at_utc": "2026-12-16T14:52:34Z",
+  "environment": {
+    "python": "3.14.4",
+    "torch": "2.11.0+cu128",
+    "device": "cpu"
+  },
+  "synthetic_input": {
+    "shape": [
+      1,
+      96,
+      96,
+      96
+    ],
+    "generator_seed": 13,
+    "spacing_um": 2.399,
+    "invalid_padding_spelled": "ct[:, :8, :7, :6] marked invalid",
+    "real_data_used": false
+  },
+  "source_equivalence_checked": true,
+  "seeds": [
+    {
+      "seed": 13,
+      "file": "r4_0_seed13_teacher.pt",
+      "sha256": "562e52b0857ccdcc7b3adc5ad24d1afbce1dcb46eb537633aa8be00e00579873",
+      "bytes": 102414028,
+      "n_parameters": 25576416,
+      "n_state_tensors": 319,
+      "settings": {
+        "net": "residual",
+        "widths": [
+          16,
+          32,
+          64,
+          128,
+          160,
+          160
+        ],
+        "blocks": null,
+        "stem": "strided",
+        "norm": "spacing",
+        "field_width": 48,
+        "field_stride": 4,
+        "attention": 0,
+        "standardization": "view",
+        "ink_head": "prototypes",
+        "view_side": 96
+      },
+      "metadata": {
+        "schema": "r4-teacher-weights-v1",
+        "exported_at_utc": "2026-12-16T14:41:54Z",
+        "source_checkpoint_filename": "checkpoint-2000.pt",
+        "source_checkpoint_sha256": "a301d02fb0f43b9bdf1b95adf13cb17dbb92f5c06b888946ef42b6fa80f16dd1",
+        "mode": "r4.0",
+        "seed": 13,
+        "update": 2000,
+        "weights": "teacher",
+        "weights_kind": "EMA teacher",
+        "n_parameters": 25576416,
+        "n_state_tensors": 319,
+        "spacing_um": 2.399,
+        "standardization": "view",
+        "view_side": 96,
+        "learning_rate": 0.0003,
+        "batch_size": 4,
+        "ema_momentum": 0.994,
+        "validation_metrics": {
+          "average_precision": 0.4564870755865608,
+          "best_f0_5": 0.4823881805497654,
+          "f0_5_at_0_5": 0.4817999609238652,
+          "best_f0_5_threshold": 0.5169417262077332,
+          "partition": "validation",
+          "scroll": "PHerc1667",
+          "holdout_evaluated": false
+        },
+        "pherc0139_evaluated": false,
+        "holdout_evaluated": false,
+        "paris4_accessed": false,
+        "license_note": "Released under MIT (see LICENSE), following public Vesuvius Challenge model release practice. Underlying Vesuvius Challenge CT data are not included and remain CC BY-NC 4.0. See THIRD_PARTY_NOTICES.md."
+      },
+      "forward": {
+        "output_shape": [
+          1,
+          48,
+          24,
+          24,
+          24
+        ],
+        "output_dtype": "torch.float32",
+        "n_outputs": 663552,
+        "all_finite": true,
+        "mean": 0.14514274895191193,
+        "std": 1.2008447647094727,
+        "forward_seconds_cpu": 0.355
+      },
+      "source_checkpoint_sha256": "a301d02fb0f43b9bdf1b95adf13cb17dbb92f5c06b888946ef42b6fa80f16dd1",
+      "source_state_dict_equal": true,
+      "source_state_dict_tensors": 319,
+      "source_state_dict_max_abs_diff": 0.0,
+      "source_forward_seed13_max_abs_diff": 0.0,
+      "source_forward_seed13_allclose_1e-6": true,
+      "status": "PASS"
+    },
+    {
+      "seed": 27,
+      "file": "r4_0_seed27_teacher.pt",
+      "sha256": "574671c3e7fcb780c994858220e4e5f3d622797db3b0bd3920b8da6990794451",
+      "bytes": 102414028,
+      "n_parameters": 25576416,
+      "n_state_tensors": 319,
+      "settings": {
+        "net": "residual",
+        "widths": [
+          16,
+          32,
+          64,
+          128,
+          160,
+          160
+        ],
+        "blocks": null,
+        "stem": "strided",
+        "norm": "spacing",
+        "field_width": 48,
+        "field_stride": 4,
+        "attention": 0,
+        "standardization": "view",
+        "ink_head": "prototypes",
+        "view_side": 96
+      },
+      "metadata": {
+        "schema": "r4-teacher-weights-v1",
+        "exported_at_utc": "2026-12-16T14:42:12Z",
+        "source_checkpoint_filename": "checkpoint-2000.pt",
+        "source_checkpoint_sha256": "1a5a498081f74c6abbba121bb88b27bbfb9ee6992530a1d0bc377343b843782a",
+        "mode": "r4.0",
+        "seed": 27,
+        "update": 2000,
+        "weights": "teacher",
+        "weights_kind": "EMA teacher",
+        "n_parameters": 25576416,
+        "n_state_tensors": 319,
+        "spacing_um": 2.399,
+        "standardization": "view",
+        "view_side": 96,
+        "learning_rate": 0.0003,
+        "batch_size": 4,
+        "ema_momentum": 0.994,
+        "validation_metrics": {
+          "average_precision": 0.4846282668324847,
+          "best_f0_5": 0.5107609391804526,
+          "f0_5_at_0_5": 0.4990952513873788,
+          "best_f0_5_threshold": 0.5369129180908203,
+          "partition": "validation",
+          "scroll": "PHerc1667",
+          "holdout_evaluated": false
+        },
+        "pherc0139_evaluated": false,
+        "holdout_evaluated": false,
+        "paris4_accessed": false,
+        "license_note": "Released under MIT (see LICENSE), following public Vesuvius Challenge model release practice. Underlying Vesuvius Challenge CT data are not included and remain CC BY-NC 4.0. See THIRD_PARTY_NOTICES.md."
+      },
+      "forward": {
+        "output_shape": [
+          1,
+          48,
+          24,
+          24,
+          24
+        ],
+        "output_dtype": "torch.float32",
+        "n_outputs": 663552,
+        "all_finite": true,
+        "mean": -0.02603137120604515,
+        "std": 1.1760871410369873,
+        "forward_seconds_cpu": 0.438
+      },
+      "source_checkpoint_sha256": "1a5a498081f74c6abbba121bb88b27bbfb9ee6992530a1d0bc377343b843782a",
+      "source_state_dict_equal": true,
+      "source_state_dict_tensors": 319,
+      "source_state_dict_max_abs_diff": 0.0,
+      "status": "PASS"
+    },
+    {
+      "seed": 42,
+      "file": "r4_0_seed42_teacher.pt",
+      "sha256": "899982a761075c0b9f45b044bb0281d9d4555527b6df69e33ec49e324af5fc50",
+      "bytes": 102414028,
+      "n_parameters": 25576416,
+      "n_state_tensors": 319,
+      "settings": {
+        "net": "residual",
+        "widths": [
+          16,
+          32,
+          64,
+          128,
+          160,
+          160
+        ],
+        "blocks": null,
+        "stem": "strided",
+        "norm": "spacing",
+        "field_width": 48,
+        "field_stride": 4,
+        "attention": 0,
+        "standardization": "view",
+        "ink_head": "prototypes",
+        "view_side": 96
+      },
+      "metadata": {
+        "schema": "r4-teacher-weights-v1",
+        "exported_at_utc": "2026-12-16T14:42:30Z",
+        "source_checkpoint_filename": "checkpoint-2000.pt",
+        "source_checkpoint_sha256": "9897607acbaf867f5d3ba1d8d9fea790e196d111b2481c4a81b539d1bf877c08",
+        "mode": "r4.0",
+        "seed": 42,
+        "update": 2000,
+        "weights": "teacher",
+        "weights_kind": "EMA teacher",
+        "n_parameters": 25576416,
+        "n_state_tensors": 319,
+        "spacing_um": 2.399,
+        "standardization": "view",
+        "view_side": 96,
+        "learning_rate": 0.0003,
+        "batch_size": 4,
+        "ema_momentum": 0.994,
+        "validation_metrics": {
+          "average_precision": 0.47717972049666685,
+          "best_f0_5": 0.5010674280280474,
+          "f0_5_at_0_5": 0.4981515334431744,
+          "best_f0_5_threshold": 0.5199238061904907,
+          "partition": "validation",
+          "scroll": "PHerc1667",
+          "holdout_evaluated": false
+        },
+        "pherc0139_evaluated": false,
+        "holdout_evaluated": false,
+        "paris4_accessed": false,
+        "license_note": "Released under MIT (see LICENSE), following public Vesuvius Challenge model release practice. Underlying Vesuvius Challenge CT data are not included and remain CC BY-NC 4.0. See THIRD_PARTY_NOTICES.md."
+      },
+      "forward": {
+        "output_shape": [
+          1,
+          48,
+          24,
+          24,
+          24
+        ],
+        "output_dtype": "torch.float32",
+        "n_outputs": 663552,
+        "all_finite": true,
+        "mean": 0.11153653264045715,
+        "std": 1.1363682746887207,
+        "forward_seconds_cpu": 0.465
+      },
+      "source_checkpoint_sha256": "9897607acbaf867f5d3ba1d8d9fea790e196d111b2481c4a81b539d1bf877c08",
+      "source_state_dict_equal": true,
+      "source_state_dict_tensors": 319,
+      "source_state_dict_max_abs_diff": 0.0,
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "pherc0139_evaluated": false,
+  "holdout_evaluated": false
+}

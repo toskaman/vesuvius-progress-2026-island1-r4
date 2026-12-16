@@ -1,0 +1,80 @@
+{
+  "schema": "r4-0-config-public-v1",
+  "model": {
+    "net": "residual",
+    "widths": [
+      16,
+      32,
+      64,
+      128,
+      160,
+      160
+    ],
+    "blocks": null,
+    "stem": "strided",
+    "norm": "spacing",
+    "field_width": 48,
+    "field_stride": 4,
+    "attention": 0,
+    "standardization": "view",
+    "ink_head": "prototypes",
+    "view_side": 96
+  },
+  "training": {
+    "mode": "r4.0 (seed-only)",
+    "seeds": [
+      13,
+      27,
+      42
+    ],
+    "updates": 2000,
+    "batch_size": 4,
+    "learning_rate": 0.0003,
+    "optimizer_beta2": 0.99,
+    "weight_decay": 0.04,
+    "ema_momentum": 0.994,
+    "view_side": 96,
+    "spacing_um": 2.399,
+    "standardization": "view",
+    "augmentation": true,
+    "native_stos_no_checkpoint": true,
+    "checkpoint_interval": 250,
+    "teacher_weights": "EMA teacher",
+    "train_data": "PHerc1667 seed scribbles only (5,081 rows; 776,978 points)",
+    "validation_data": "PHerc1667 internal validation (1,119 rows; 158,385 points; 1,891 tiles at patch 128)"
+  },
+  "validation": {
+    "patch_side_vox": 128,
+    "patch_side_mm": 0.307072,
+    "max_crop_side_vox": 1042,
+    "max_crop_side_mm": 2.499758,
+    "block_bootstrap_draws": 1000,
+    "block_bootstrap_seed": 13,
+    "block_side_vox": 1043,
+    "block_side_mm": 2.502157,
+    "strict_crop_view": "CroppedVolumeView",
+    "weights": "teacher"
+  },
+  "data_policy": {
+    "public_volume_url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr",
+    "split_sha256": "5cc98c0de7af76fcb113c55344efd0d8273d3af345ecf56e1a9bb782e866ca3f",
+    "split_core_sha256": "5e055c9a1b9342a14f63fbbefd13fb5a4c96d16bd66b0e5ddbe1b19a7b3af748",
+    "labels_sha256": "098b0d98e6b652981e8cdae2795c5b75bc110f7a241aed88d0797204790b4a35",
+    "pherc1667_only_labels_sha256": "388329f10a2607f3582b36129022e09dcee4bab776401d5e5aa40d62b83bcb4c",
+    "zero_paris4_policy": "STRICT",
+    "pherc0139_evaluated": false,
+    "holdout_evaluated": false,
+    "paris4_accessed": false
+  },
+  "exported_weight_metadata": {
+    "format": "r4-teacher-weights-v1",
+    "source_checkpoint_sha256": {
+      "13": "a301d02fb0f43b9bdf1b95adf13cb17dbb92f5c06b888946ef42b6fa80f16dd1",
+      "27": "1a5a498081f74c6abbba121bb88b27bbfb9ee6992530a1d0bc377343b843782a",
+      "42": "9897607acbaf867f5d3ba1d8d9fea790e196d111b2481c4a81b539d1bf877c08"
+    },
+    "n_parameters": 25576416,
+    "n_state_tensors": 319,
+    "weights": "teacher"
+  }
+}

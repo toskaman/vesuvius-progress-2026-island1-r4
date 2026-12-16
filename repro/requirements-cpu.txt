@@ -1,0 +1,5 @@
+# CPU-only checks, weight extraction/smoke test and offline figure/result builders.
+# Tested on Windows with Python 3.14.4 on 2026-12-16.
+# CPU-only PyTorch wheels are fine; plain pip install also works.
+numpy==2.4.4
+torch==2.11.0

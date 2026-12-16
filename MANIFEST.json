@@ -1,0 +1,336 @@
+{
+  "schema": "vesuvius-progress-island1-r4-release-v1",
+  "status": "R4_0_PUBLIC_RELEASE_READY",
+  "package": "vesuvius-progress-2026-island1-r4",
+  "created_at_utc": "2026-12-16T15:02:30Z",
+  "publication_status": "published on GitHub (toskaman/vesuvius-progress-2026-island1-r4, release v1.0.0); prize form not submitted",
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "builder": "stdlib-only seal script",
+    "sys_version": "3.14.4"
+  },
+  "audience": "Vesuvius Challenge December 2026 Progress Prizes",
+  "license": {
+    "original_code_documentation_aggregate_results_weights": "MIT",
+    "underlying_vesuvius_data_not_redistributed": "CC BY-NC 4.0"
+  },
+  "headline": {
+    "model": "R4.0 seed-only 3D ink detector, 3 seeds (13, 27, 42)",
+    "validation": "internal PHerc1667 validation only; not a holdout",
+    "tiles": 1891,
+    "points": 158385,
+    "average_precision_mean": 0.4727650209719041,
+    "average_precision_std_sample": 0.014580769530630788,
+    "best_f0_5_mean": 0.4980721825860885,
+    "best_f0_5_std_sample": 0.014421580340655833,
+    "f0_5_at_0_5_mean": 0.4930155819181395,
+    "f0_5_at_0_5_std_sample": 0.009724467420119112
+  },
+  "r4_1_reported": false,
+  "governance": {
+    "pherc0139_evaluated": false,
+    "holdout_evaluated": false,
+    "paris4_accessed": false,
+    "raw_scans_redistributed": false,
+    "labels_redistributed": false
+  },
+  "weights_verified": true,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 145,
+      "sha256": "9085d35ff905245262d166e9a5cde34ae14a47631e36076594712e3a7c88aa55"
+    },
+    {
+      "path": "DISCORD_POST.md",
+      "bytes": 1645,
+      "sha256": "19ea4e875468445b6238270d501794c34541c7cd3c5b118bbec50f52ca1141b1"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1114,
+      "sha256": "89f0af53a1fa9d6cd448a11e494c50814c8d0e74cff00c14f9d0b66fe45f022f"
+    },
+    {
+      "path": "LIMITATIONS_AND_NEGATIVES.md",
+      "bytes": 4105,
+      "sha256": "6fa0af50d746c816c62330db650ad2830f7388da3fe287564e9d23abea0a1d4b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 13301,
+      "sha256": "5ae95dc5573920c585f50335d61ba9715566adfb8ee89b63c2f21d48db6c8cbc"
+    },
+    {
+      "path": "SUBMISSION_GUIDE.md",
+      "bytes": 7991,
+      "sha256": "f38ed08d28706c9e3e07f600a1fc9871060a0d5747570d7097f282d93f3f62e6"
+    },
+    {
+      "path": "TECHNICAL_REPORT.md",
+      "bytes": 8744,
+      "sha256": "e74cfa82b493ba002356bb420feebb2201927c018fb1941ea41e179ca9463de0"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 4862,
+      "sha256": "a3e79493c3fce2bbf22ac8b76cd035a5f7b50c47aef7b7033f60e52345948361"
+    },
+    {
+      "path": "code/experiments/island1/README_REPRODUCTION.md",
+      "bytes": 5931,
+      "sha256": "f6d41b983adb155bb4a24d8f303c51e25fe5437b3b45e18411ddf9ce6842e0e0"
+    },
+    {
+      "path": "code/experiments/island1/aggregate_r4_1_results.py",
+      "bytes": 29081,
+      "sha256": "3e61b970417b8f61b09fef0f2fe044cc264c3a8aeb56485fbb5f5afc40e61e85"
+    },
+    {
+      "path": "code/experiments/island1/aggregate_r4_results.py",
+      "bytes": 28116,
+      "sha256": "5f2893e8605a3eed1ca418c04e4ba7e837af31c0878174c4a15d97abaa3c69c3"
+    },
+    {
+      "path": "code/experiments/island1/compare_r4_1_vs_r4_0.py",
+      "bytes": 58191,
+      "sha256": "90d54b39ffd573f763d69686dabfbe63609ef85a367ca72c9a122ab28f62246e"
+    },
+    {
+      "path": "code/experiments/island1/export_training_coordinates.py",
+      "bytes": 12950,
+      "sha256": "499fc338e617f6556591943a60727bc56984ed0ae0adbad96d0f0e7e3c06bd90"
+    },
+    {
+      "path": "code/experiments/island1/make_pherc1667_labels.py",
+      "bytes": 4453,
+      "sha256": "bd02c1b5c21c501ed69f72d94dc0df420c005672a5445ee4ab07b343d4c05d27"
+    },
+    {
+      "path": "code/experiments/island1/r4_1_preflight.py",
+      "bytes": 31505,
+      "sha256": "2a1a439ea262caec65f17f50e9402babd0f4775794d47b2a9184466ec9a22112"
+    },
+    {
+      "path": "code/experiments/island1/r4_1_probe_contract.py",
+      "bytes": 956,
+      "sha256": "ec0164b6092004eabb51638db519f6b57977ffe8bf4bceae68c849315064d430"
+    },
+    {
+      "path": "code/experiments/island1/r4_eval.py",
+      "bytes": 15322,
+      "sha256": "5b3f7a01e5cee8899d94b4034425bb62310f4cd5925f1110b6d39a36a6617927"
+    },
+    {
+      "path": "code/experiments/island1/r4_paired_block_bootstrap.py",
+      "bytes": 44756,
+      "sha256": "3916e31b97ee18de6abca13bb1cc36201a0848938c1a3a16d07d72f2fc0974ed"
+    },
+    {
+      "path": "code/experiments/island1/r4_sensitivity_eval.py",
+      "bytes": 23767,
+      "sha256": "d27af64b27746fd5c7754ee6c8e0d8c9cf74783186b1a960f952611a566ab6a0"
+    },
+    {
+      "path": "code/experiments/island1/r4_updates_audit.py",
+      "bytes": 8921,
+      "sha256": "1c279f64f826756f3ebb667ddc8f4a148ade06aa6f5d8c1c8d163b8553bee87a"
+    },
+    {
+      "path": "code/experiments/island1/split_guard.py",
+      "bytes": 20309,
+      "sha256": "371f862e26785d8ffd8d679d77722d0ed0cd416be3ac15eeca70d8fa7defa083"
+    },
+    {
+      "path": "code/experiments/island1/tests_compare_r4.py",
+      "bytes": 35405,
+      "sha256": "f561759678bca23b119870bb55a6cb559baa398d4bf2143e254dead663858bea"
+    },
+    {
+      "path": "code/experiments/island1/tests_paired_bootstrap.py",
+      "bytes": 23418,
+      "sha256": "fe88ed1f3e1b276661b2c7ece712c2212719215aec68156f31a37cd2938737cd"
+    },
+    {
+      "path": "code/experiments/island1/tests_r4_1_compact.py",
+      "bytes": 7304,
+      "sha256": "c7fca92082fd3d14efffa5259dd67e7cbcf40cb340009d99cbdae4d9b7878137"
+    },
+    {
+      "path": "code/experiments/island1/tests_r4_compliance.py",
+      "bytes": 20893,
+      "sha256": "81199ddf135dbf8000688374a00ee5c0e5c8ac9c00d0701798738cbaa303ed38"
+    },
+    {
+      "path": "code/experiments/island1/train_r4_3d.py",
+      "bytes": 29340,
+      "sha256": "a3681cd9755fca8883f489fa777b5ac1c507cd39ef32d3c969e24f84e1c12d32"
+    },
+    {
+      "path": "code/experiments/island1/wait_and_compare_r4_1_vs_r4_0.sh",
+      "bytes": 4308,
+      "sha256": "6d0e1629283aecf8260549f8f0f3bafaeac54b28db13b6bbc46615edef52e587"
+    },
+    {
+      "path": "code/vendor/vesuvius/LICENSE",
+      "bytes": 1305,
+      "sha256": "f64557373a43fae07956d9b062922289b8cca576e214562dc7cc8d9624605c0c"
+    },
+    {
+      "path": "code/vendor/vesuvius/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "code/vendor/vesuvius/ink_detection/__init__.py",
+      "bytes": 76,
+      "sha256": "30a5ee6f9937f218215f29e57d1bc71b1650dd12280e386fef3276a49f24adfc"
+    },
+    {
+      "path": "code/vendor/vesuvius/ink_detection/stos/README.md",
+      "bytes": 6187,
+      "sha256": "fd8b123464684f40ef7fefce3bb738e7075debfab2640cd24db7ca8f29185b6b"
+    },
+    {
+      "path": "code/vendor/vesuvius/ink_detection/stos/__init__.py",
+      "bytes": 313,
+      "sha256": "f1b7cd4c01669c32831703d295fbfc87dba5c99c80e6240452d3a33473390e95"
+    },
+    {
+      "path": "code/vendor/vesuvius/ink_detection/stos/data.py",
+      "bytes": 96071,
+      "sha256": "9f9dc2129d55d562be3c414d52605552009c04f726468bea3968f06ba6a7b830"
+    },
+    {
+      "path": "code/vendor/vesuvius/ink_detection/stos/grow.py",
+      "bytes": 37734,
+      "sha256": "49265589d7756ff0d941ccc31968e0bd11cd9b9c2df6eb3f2c93628fc1f5233e"
+    },
+    {
+      "path": "code/vendor/vesuvius/ink_detection/stos/infer.py",
+      "bytes": 22277,
+      "sha256": "d85b75034231bac88716b7595979d2b7c2b65e92c3a681f021c1a7e5384c4b1c"
+    },
+    {
+      "path": "code/vendor/vesuvius/ink_detection/stos/kernels.py",
+      "bytes": 21944,
+      "sha256": "18c504464ac0db0df59f683a5b6ab542d9e9c0f9e3ae83da5e2de51e03aff66f"
+    },
+    {
+      "path": "code/vendor/vesuvius/ink_detection/stos/model.py",
+      "bytes": 21221,
+      "sha256": "d9c1266311f870cc3655f632b2aad81e49d253b60cba4fe96f7d57662268bf37"
+    },
+    {
+      "path": "code/vendor/vesuvius/ink_detection/stos/train.py",
+      "bytes": 19535,
+      "sha256": "158cdce8e5ece67f440ea3ad8416a597f5eabc1064fa44b6b2f19078b7f6ecc0"
+    },
+    {
+      "path": "code/vendor/vesuvius/ink_detection/volume_io.py",
+      "bytes": 47245,
+      "sha256": "ed7692a4bed39f779b3c39eb97ec16d88cd5e5ac5499292f53f922066fb2a6bd"
+    },
+    {
+      "path": "repro/build_figures.py",
+      "bytes": 9462,
+      "sha256": "86d93569e98fb0f77a307b9ed5da9804dd4416fde68bdaa577eca4ee96870364"
+    },
+    {
+      "path": "repro/build_results.py",
+      "bytes": 21797,
+      "sha256": "a0a73d9939a55d70a55f6e0ee07250fb1f6208fbec683700822b392245b2bd89"
+    },
+    {
+      "path": "repro/export_teacher_weights.py",
+      "bytes": 7085,
+      "sha256": "76a46b75f959d1bd192ec21f7100126ad5e20163baff1072480634dff73e5ba4"
+    },
+    {
+      "path": "repro/requirements-cpu.txt",
+      "bytes": 231,
+      "sha256": "99ec66cdbc4d4377c80bd51bb624e0eafbe1c011520572030164a7001505dc57"
+    },
+    {
+      "path": "repro/requirements-full.txt",
+      "bytes": 432,
+      "sha256": "d1187bbc9bc00fe6bd7817c079921fb021e4594a6a10099b07d4567fc981048c"
+    },
+    {
+      "path": "repro/seal_manifest.py",
+      "bytes": 4686,
+      "sha256": "d4a5214492aba9602ff5d0eb4d89b374f4b26978df66d7dbaf70c56b0dbd714f"
+    },
+    {
+      "path": "repro/smoke_weights_cpu.py",
+      "bytes": 8751,
+      "sha256": "9d3ef09f5123b83994dc0b54130cbeb0e60b40a8a67879dd60dcdf499bb2a888"
+    },
+    {
+      "path": "repro/verify_release.py",
+      "bytes": 17634,
+      "sha256": "e70cadcc648495ba8e7c9b5389f49992dc53737afd72e23c70acd232a587ec81"
+    },
+    {
+      "path": "results/figures/patch_sensitivity.svg",
+      "bytes": 4639,
+      "sha256": "f259529ec1fc2278c0e3ef7e21f1cb9fc0faffab3db5d021023010e5f72ba697"
+    },
+    {
+      "path": "results/figures/validation_summary.svg",
+      "bytes": 7734,
+      "sha256": "6ee7d2f7677d22c8465902144ecb2ff7abde50ff2942b2c168a2dbf706ed132f"
+    },
+    {
+      "path": "results/r4_0_3seed_summary.json",
+      "bytes": 9113,
+      "sha256": "1d2d763f4dc301fc8f562bb37f7767dd0579c8852089900872b65a688f6be6dd"
+    },
+    {
+      "path": "results/r4_0_config.json",
+      "bytes": 2504,
+      "sha256": "8e7129e5a70571cbc6a2a9fd602e53b90ad45945f886d63fef27fec27c66ffc9"
+    },
+    {
+      "path": "results/r4_0_sensitivity_summary.json",
+      "bytes": 4493,
+      "sha256": "cf63074ac2df8d8daf03f49837d162ac6b0486dc19eadf8b2f06b68cca14ff9f"
+    },
+    {
+      "path": "results/r4_0_training_diagnostics.json",
+      "bytes": 1780,
+      "sha256": "aff2a85ddd0b7fd84d8fa86a534506b82df9d96ac52e8eca66ccf38f988fb19c"
+    },
+    {
+      "path": "results/r4_1_status.json",
+      "bytes": 556,
+      "sha256": "60154970f25c934e893a94ad28d35c5e7d8ff3e4d7bf2c4ba4a41869c3ee97e9"
+    },
+    {
+      "path": "results/weights_verification.json",
+      "bytes": 8498,
+      "sha256": "8ada744f27d0194fd5f7ebbdfaea340809d0a00024410f45ea56591fa3cc094d"
+    },
+    {
+      "path": "weights/README.md",
+      "bytes": 2516,
+      "sha256": "db690a5c0c5c4b7e1a5bc57536ec25b3a7d75552de77c40fccb5e688bca52121"
+    },
+    {
+      "path": "weights/r4_0_seed13_teacher.pt",
+      "bytes": 102414028,
+      "sha256": "562e52b0857ccdcc7b3adc5ad24d1afbce1dcb46eb537633aa8be00e00579873"
+    },
+    {
+      "path": "weights/r4_0_seed27_teacher.pt",
+      "bytes": 102414028,
+      "sha256": "574671c3e7fcb780c994858220e4e5f3d622797db3b0bd3920b8da6990794451"
+    },
+    {
+      "path": "weights/r4_0_seed42_teacher.pt",
+      "bytes": 102414028,
+      "sha256": "899982a761075c0b9f45b044bb0281d9d4555527b6df69e33ec49e324af5fc50"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Full data preparation / training / evaluation stack (in addition to CPU checks).
+-r requirements-cpu.txt
+pyarrow==25.0.1
+# Used by r4_1_preflight.py process checks (imported by tests_compare_r4.py).
+psutil==7.2.2
+
+# Tested versions reported with the original R4.0 runs:
+# Python 3.14.4, torch 2.11.0+cu128, CUDA 12.8, numpy 2.4.4, pyarrow 25.0.1.
+# GPU used for the original training/validation: NVIDIA GeForce RTX 4060 Ti 16 GB.

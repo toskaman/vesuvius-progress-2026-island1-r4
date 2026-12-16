@@ -1,0 +1,50 @@
+{
+  "schema": "r4-0-training-diagnostics-public-v1",
+  "generated_at_utc": "2026-12-16T14:52:24Z",
+  "note": "The metrics JSON reports training_seconds=0.0 because the final validation-only resume session did not train. Effective training time is reconstructed from the sum of total_seconds over 2,000 audited updates per seed.",
+  "seeds": {
+    "13": {
+      "updates": 2000,
+      "updates_jsonl_rows": 2000,
+      "updates_contiguous_1_to_N": true,
+      "resumes_detected": 0,
+      "training_seconds_reported_by_metrics": 0.0,
+      "effective_training_seconds_reconstructed": 5171.989,
+      "wall_training_seconds_including_retries": 5171.989,
+      "missing_chunks_sum": 0.0,
+      "loss_first50_mean": 0.712308,
+      "loss_last50_mean": 0.662321
+    },
+    "27": {
+      "updates": 2000,
+      "updates_jsonl_rows": 2000,
+      "updates_contiguous_1_to_N": true,
+      "resumes_detected": 0,
+      "training_seconds_reported_by_metrics": 0.0,
+      "effective_training_seconds_reconstructed": 3908.746,
+      "wall_training_seconds_including_retries": 3908.746,
+      "missing_chunks_sum": 1.0,
+      "loss_first50_mean": 0.735144,
+      "loss_last50_mean": 0.670031
+    },
+    "42": {
+      "updates": 2000,
+      "updates_jsonl_rows": 2000,
+      "updates_contiguous_1_to_N": true,
+      "resumes_detected": 0,
+      "training_seconds_reported_by_metrics": 0.0,
+      "effective_training_seconds_reconstructed": 3866.792,
+      "wall_training_seconds_including_retries": 3866.792,
+      "missing_chunks_sum": 4.0,
+      "loss_first50_mean": 0.722919,
+      "loss_last50_mean": 0.664699
+    }
+  },
+  "aggregate_effective_training_seconds": {
+    "n": 3,
+    "mean": 4315.842333333333,
+    "std_sample": 741.741444616878,
+    "min": 3866.792,
+    "max": 5171.989
+  }
+}
