@@ -8,6 +8,13 @@ Checks:
   governance flags are clear (zero PHerc0139/holdout/Paris4), and aggregates
   recompute from per-seed values;
 - secondary sensitivity is marked secondary and non-holdout;
+- the qualitative example JSON is aggregate-only and asserts zero raw data or
+  holdout/Paris4 access;
+- the cheap-improvement tests JSON is aggregate-only, records only rejected or
+  not-adopted variants, and asserts zero change to public weights or R4.0/R4.1;
+- the surface-3D-to-2D variant JSON is aggregate-only, records a rejected
+  variant with paired-bootstrap intervals, and asserts zero change to public
+  weights or R4.0/R4.1;
 - exported weights match the recorded hashes; verification report is PASS and
   asserts exact state-dict equality with the source checkpoints;
 - SVG figures are well-formed XML.
@@ -116,6 +123,12 @@ def check_checksums(errors: list[str], checked: int) -> int:
                 errors.append("MANIFEST.json: unexpected schema")
             if manifest.get("status") != "R4_0_PUBLIC_RELEASE_READY":
                 errors.append("MANIFEST.json: unexpected status")
+            if not isinstance(manifest.get("local_working_tree_status"), str) or not manifest["local_working_tree_status"].strip():
+                errors.append("MANIFEST.json: missing local working-tree status")
+            if not isinstance(manifest.get("public_release_commit"), str) or len(manifest["public_release_commit"]) != 40:
+                errors.append("MANIFEST.json: missing public release commit")
+            if manifest.get("public_release_tag") != "v1.0.1" or manifest.get("weights_release_tag") != "v1.0.0":
+                errors.append("MANIFEST.json: unexpected public/weights release tags")
         except Exception as exc:  # noqa: BLE001
             errors.append(f"MANIFEST.json invalid: {exc}")
     else:
@@ -252,6 +265,469 @@ def check_sensitivity(errors: list[str], sens: dict[str, Any]) -> None:
             assert_close(std_v, s2, f"sensitivity {patch} {metric}.std", 1e-9)
 
 
+def check_qualitative(errors: list[str], q: dict[str, Any], verification: dict[str, Any] | None = None) -> None:
+    if q.get("schema") != "r4-0-qualitative-example-public-v1" or q.get("status") != "QUALITATIVE_EXAMPLE_DONE":
+        errors.append("qualitative: unexpected schema/status")
+    if q.get("selection_rule") != "mixed_label_tile_min_30_per_class_median_total_v1":
+        errors.append("qualitative: unexpected selection rule")
+    counts = q.get("tile_counts") or {}
+    if counts != {"tiles_evaluated": 1, "points_scored": 195, "positive_points": 90, "negative_points": 105}:
+        errors.append("qualitative: tile counts mismatch")
+    if (q.get("inference") or {}).get("partition") != "validation" or (q.get("inference") or {}).get("scroll") != "PHerc1667":
+        errors.append("qualitative: inference scope mismatch")
+    if (q.get("inference") or {}).get("all_predictions_finite") is not True:
+        errors.append("qualitative: predictions not finite")
+    if int((q.get("inference") or {}).get("patch_side_vox", -1)) != 128:
+        errors.append("qualitative: patch mismatch")
+    gov = q.get("governance") or {}
+    for key in ("pherc0139_evaluated", "holdout_evaluated", "paris4_accessed"):
+        if gov.get(key) is not False:
+            errors.append(f"qualitative governance.{key} must be false")
+    if gov.get("partition") != "validation" or gov.get("scroll") != "PHerc1667":
+        errors.append("qualitative: governance scope mismatch")
+    redist = q.get("public_redistribution") or {}
+    for key in ("raw_ct_scans", "labels", "label_coordinates", "per_point_scores", "per_tile_prediction_maps", "ct_or_prediction_images_in_package"):
+        if redist.get(key) is not False:
+            errors.append(f"qualitative public_redistribution.{key} must be false")
+    metrics = q.get("metrics") or {}
+    for key in ("average_precision", "best_f0_5", "best_f0_5_threshold", "f0_5_at_0_5"):
+        value = finite(metrics.get(key), f"qualitative metrics.{key}")
+        if not (0.0 <= value <= 1.0):
+            errors.append(f"qualitative metrics.{key} outside [0,1]")
+    summary = q.get("predicted_probability_summary") or {}
+    for key in ("positive_mean", "negative_mean", "positive_median", "negative_median"):
+        value = finite(summary.get(key), f"qualitative summary.{key}")
+        if not (0.0 <= value <= 1.0):
+            errors.append(f"qualitative summary.{key} outside [0,1]")
+    hist = q.get("probability_histogram") or {}
+    edges = hist.get("bin_edges")
+    pos_counts = hist.get("positive_counts")
+    neg_counts = hist.get("negative_counts")
+    if not isinstance(edges, list) or len(edges) != 11:
+        errors.append("qualitative: histogram edges malformed")
+    if not isinstance(pos_counts, list) or len(pos_counts) != 10 or not isinstance(neg_counts, list) or len(neg_counts) != 10:
+        errors.append("qualitative: histogram counts malformed")
+    else:
+        if sum(int(v) for v in pos_counts) != 90 or sum(int(v) for v in neg_counts) != 105:
+            errors.append("qualitative: histogram counts do not sum to tile counts")
+        if any(int(v) < 0 for v in pos_counts + neg_counts):
+            errors.append("qualitative: negative histogram count")
+    def forbidden_keys(obj: Any) -> list[str]:
+        found: list[str] = []
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in {"tile_key_zyx", "bbox_zyx", "points_zyx", "scores", "prob_DHW", "raw_ct"}:
+                    found.append(k)
+                found.extend(forbidden_keys(v))
+        elif isinstance(obj, list):
+            for item in obj:
+                found.extend(forbidden_keys(item))
+        return found
+    bad_keys = forbidden_keys(q)
+    if bad_keys:
+        errors.append(f"qualitative: forbidden per-data keys present: {sorted(set(bad_keys))}")
+    weights = q.get("weights") or {}
+    if weights.get("file") != "r4_0_seed13_teacher.pt" or weights.get("weights") != "teacher":
+        errors.append("qualitative: unexpected weights metadata")
+    if verification is not None:
+        records = {int(r.get("seed", -1)): r for r in verification.get("seeds", [])}
+        seed13_sha = (records.get(13) or {}).get("sha256")
+        if not isinstance(seed13_sha, str) or weights.get("sha256") != seed13_sha:
+            errors.append("qualitative: weights sha256 does not match verified seed-13 export")
+
+
+def check_ensemble(errors: list[str], ens: dict[str, Any], summary: dict[str, Any], verification: dict[str, Any] | None = None) -> None:
+    if ens.get("schema") != "r4-0-ensemble-validation-v1":
+        errors.append("ensemble: unexpected schema")
+    if ens.get("status") != "ENSEMBLE_VALIDATION_PASS":
+        errors.append("ensemble: unexpected status")
+    val = ens.get("validation") or {}
+    if val.get("partition") != "validation" or val.get("scroll") != "PHerc1667" or val.get("seed_only") is not True:
+        errors.append("ensemble: validation scope mismatch")
+    if int(val.get("tiles", -1)) != 1891 or int(val.get("points", -1)) != 158385:
+        errors.append("ensemble: validation counts mismatch")
+    if int(val.get("positive_points", -1)) != 63249 or int(val.get("negative_points", -1)) != 95136:
+        errors.append("ensemble: positive/negative mismatch")
+    if int(val.get("patch_side_vox", -1)) != 128 or int(val.get("view_side_vox", -1)) != 96:
+        errors.append("ensemble: patch/view mismatch")
+    prevalence = finite(val.get("prevalence"), "ensemble prevalence")
+    if abs(prevalence - 63249.0 / 158385.0) > 1e-9:
+        errors.append("ensemble: prevalence mismatch")
+    expected_tolerances = {"average_precision": 1e-4, "best_f0_5": 1e-4, "best_f0_5_threshold": 2e-3, "f0_5_at_0_5": 1e-4}
+    if val.get("replication_tolerances") != expected_tolerances:
+        errors.append("ensemble: replication tolerances mismatch")
+    recorded_diffs = val.get("replication_max_abs_diff_vs_published") or {}
+    observed = ens.get("observed") or {}
+    per_seed = observed.get("per_seed") or {}
+    ens_obs = observed.get("ensemble") or {}
+    if sorted(per_seed, key=int) != ["13", "27", "42"]:
+        errors.append("ensemble: per-seed keys mismatch")
+    ap_vals: list[float] = []
+    best_vals: list[float] = []
+    fixed_vals: list[float] = []
+    all_diffs: dict[str, dict[str, float]] = {}
+    for seed in ("13", "27", "42"):
+        rec = per_seed.get(seed) or {}
+        published = ((summary.get("per_seed") or {}).get(seed) or {}).get("metrics") or {}
+        seed_diffs: dict[str, float] = {}
+        for key in ("average_precision", "best_f0_5", "best_f0_5_threshold", "f0_5_at_0_5"):
+            value = finite(rec.get(key), f"ensemble seed {seed} {key}")
+            pub_value = finite(published.get(key), f"summary seed {seed} {key}")
+            diff = abs(value - pub_value)
+            seed_diffs[key] = diff
+            if diff > expected_tolerances[key]:
+                errors.append(f"ensemble seed {seed} {key} does not match published summary (diff {diff})")
+        all_diffs[seed] = seed_diffs
+        rec_diffs = recorded_diffs.get(seed) or {}
+        for key, diff in seed_diffs.items():
+            recorded = finite(rec_diffs.get(key), f"ensemble recorded diff seed {seed} {key}")
+            if abs(recorded - diff) > 1e-6:
+                errors.append(f"ensemble seed {seed} {key} recorded replication diff mismatch")
+        ap_vals.append(float(rec["average_precision"]))
+        best_vals.append(float(rec["best_f0_5"]))
+        fixed_vals.append(float(rec["f0_5_at_0_5"]))
+    all_within = all(
+        all_diffs[s][k] <= expected_tolerances[k]
+        for s in all_diffs
+        for k in expected_tolerances
+    )
+    if val.get("source_metrics_replicated") is not all_within:
+        errors.append("ensemble: source_metrics_replicated does not match computed differences")
+    max_metric_diff = max(all_diffs[s][k] for s in all_diffs for k in ("average_precision", "best_f0_5", "f0_5_at_0_5"))
+    max_threshold_diff = max(all_diffs[s]["best_f0_5_threshold"] for s in all_diffs)
+    note = val.get("source_replication_note")
+    if not isinstance(note, str) or not note.strip():
+        errors.append("ensemble: source_replication_note missing")
+    else:
+        if f"{max_metric_diff:.2e}" not in note or f"{max_threshold_diff:.2e}" not in note:
+            errors.append("ensemble: source_replication_note does not state computed max differences")
+    for key in ("average_precision", "best_f0_5", "best_f0_5_threshold", "f0_5_at_0_5"):
+        value = finite(ens_obs.get(key), f"ensemble observed {key}")
+        if not (0.0 <= value <= 1.0):
+            errors.append(f"ensemble observed {key} outside [0,1]")
+    for key, vals in (("average_precision", ap_vals), ("best_f0_5", best_vals), ("f0_5_at_0_5", fixed_vals)):
+        mean_v, std_v = mean_std(vals)
+        assert_close((observed.get("single_seed_mean") or {}).get(key), mean_v, f"ensemble single_seed_mean.{key}", 1e-9)
+        assert_close((observed.get("single_seed_std_sample") or {}).get(key), std_v, f"ensemble single_seed_std_sample.{key}", 1e-9)
+    flags = ens.get("improvement_flags") or {}
+    expected_flags = {
+        "ensemble_ap_gt_best_single_seed_ap": float(ens_obs["average_precision"]) > max(ap_vals),
+        "ensemble_best_f0_5_gt_best_single_seed": float(ens_obs["best_f0_5"]) > max(best_vals),
+        "ensemble_f0_5_at_0_5_gt_best_single_seed": float(ens_obs["f0_5_at_0_5"]) > max(fixed_vals),
+    }
+    for key, expected in expected_flags.items():
+        if not isinstance(flags.get(key), bool):
+            errors.append(f"ensemble improvement_flags.{key} must be bool")
+        elif flags[key] is not expected:
+            errors.append(f"ensemble improvement_flags.{key} disagrees with observed values")
+    boot = ens.get("bootstrap") or {}
+    if int(boot.get("draws", -1)) != 1000 or int(boot.get("seed", -1)) != 13:
+        errors.append("ensemble: bootstrap draws/seed mismatch")
+    if int(boot.get("block_side_vox", -1)) != 1043 or int(boot.get("n_blocks", -1)) != 229:
+        errors.append("ensemble: bootstrap block geometry mismatch")
+    for scope, block in (("ensemble", boot.get("ensemble") or {}), *[(f"seed {s}", ((boot.get("per_seed") or {}).get(s) or {})) for s in ("13", "27", "42")]):
+        for metric in ("average_precision", "best_f0_5", "f0_5_at_0_5"):
+            entry = block.get(metric) or {}
+            lo = finite(entry.get("ci95_low"), f"ensemble bootstrap {scope} {metric}.ci95_low")
+            hi = finite(entry.get("ci95_high"), f"ensemble bootstrap {scope} {metric}.ci95_high")
+            if not (0.0 <= lo <= 1.0 and 0.0 <= hi <= 1.0) or lo > hi:
+                errors.append(f"ensemble bootstrap {scope} {metric}: malformed CI")
+            if int(entry.get("finite_draws", -1)) != 1000 or int(entry.get("n_draws", -1)) != 1000:
+                errors.append(f"ensemble bootstrap {scope} {metric}: draws not all finite")
+    paired = ens.get("paired_ensemble_minus_seed") or {}
+    if sorted(paired, key=int) != ["13", "27", "42"]:
+        errors.append("ensemble: paired delta keys mismatch")
+    for seed in ("13", "27", "42"):
+        for metric in ("average_precision", "best_f0_5", "f0_5_at_0_5"):
+            entry = (paired.get(seed) or {}).get(metric) or {}
+            lo = finite(entry.get("ci95_low"), f"ensemble paired {seed} {metric}.ci95_low")
+            hi = finite(entry.get("ci95_high"), f"ensemble paired {seed} {metric}.ci95_high")
+            if lo > hi:
+                errors.append(f"ensemble paired seed {seed} {metric}: inverted CI")
+            if int(entry.get("finite_draws", -1)) != 1000 or int(entry.get("n_draws", -1)) != 1000:
+                errors.append(f"ensemble paired seed {seed} {metric}: draws not all finite")
+    cat = ens.get("category_diagnostic") or {}
+    cats = cat.get("categories") or {}
+    if sorted(cats) != ["air", "ink", "no_ink", "verso", "verso_fibre"]:
+        errors.append("ensemble category diagnostic keys mismatch")
+    else:
+        total_points = sum(int(cats[k].get("points", -1)) for k in cats)
+        if total_points != 158385:
+            errors.append("ensemble category diagnostic point counts mismatch")
+        if int(cats["ink"].get("points", -1)) != 63249:
+            errors.append("ensemble category diagnostic ink count mismatch")
+        for name, entry in cats.items():
+            n = int(entry.get("points", -1))
+            if n < 0:
+                errors.append(f"ensemble category {name}: negative count")
+            mean_p = finite(entry.get("ensemble_mean_probability"), f"ensemble category {name} mean")
+            frac = finite(entry.get("ensemble_fraction_probability_ge_0_5"), f"ensemble category {name} fraction")
+            median_p = finite(entry.get("ensemble_median_probability"), f"ensemble category {name} median")
+            if not (0.0 <= mean_p <= 1.0 and 0.0 <= median_p <= 1.0 and 0.0 <= frac <= 1.0):
+                errors.append(f"ensemble category {name}: probability outside [0,1]")
+    if not str(cat.get("observation", "")).strip():
+        errors.append("ensemble category diagnostic observation missing")
+    weights = ens.get("weights_sha256") or {}
+    if verification is not None:
+        records = {str(r.get("seed", -1)): r.get("sha256") for r in verification.get("seeds", [])}
+        for seed in ("13", "27", "42"):
+            if weights.get(seed) != records.get(seed):
+                errors.append(f"ensemble weights_sha256 seed {seed} does not match verified export")
+    gov = ens.get("governance") or {}
+    for key in ("pherc0139_evaluated", "holdout_evaluated", "paris4_included", "raw_scans_redistributed", "labels_redistributed", "per_point_scores_redistributed"):
+        if gov.get(key) is not False:
+            errors.append(f"ensemble governance.{key} must be false")
+    limits = ens.get("limits")
+    if not isinstance(limits, list) or not limits:
+        errors.append("ensemble: limitations list missing")
+
+    def forbidden_keys(obj: Any) -> list[str]:
+        found: list[str] = []
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in {"tile_key_zyx", "bbox_zyx", "points_zyx", "scores", "prob_DHW", "raw_ct", "voxel_zyx"}:
+                    found.append(k)
+                found.extend(forbidden_keys(v))
+        elif isinstance(obj, list):
+            for item in obj:
+                found.extend(forbidden_keys(item))
+        return found
+
+    bad_keys = forbidden_keys(ens)
+    if bad_keys:
+        errors.append(f"ensemble: forbidden per-data keys present: {sorted(set(bad_keys))}")
+
+
+def check_cheap_tests(errors: list[str], cheap: dict[str, Any]) -> None:
+    if cheap.get("schema") != "r4-0-cheap-improvement-tests-v1":
+        errors.append("cheap_tests: unexpected schema")
+    if cheap.get("status") != "CHEAP_IMPROVEMENT_TESTS_COMPLETE":
+        errors.append("cheap_tests: unexpected status")
+    val = cheap.get("validation") or {}
+    if val.get("partition") != "validation" or val.get("scroll") != "PHerc1667" or val.get("seed_only") is not True:
+        errors.append("cheap_tests: validation scope mismatch")
+    if int(val.get("tiles", -1)) != 1891 or int(val.get("points", -1)) != 158385:
+        errors.append("cheap_tests: validation counts mismatch")
+    if int(val.get("positive_points", -1)) != 63249 or int(val.get("negative_points", -1)) != 95136:
+        errors.append("cheap_tests: positive/negative mismatch")
+    if int(val.get("patch_side_vox", -1)) != 128:
+        errors.append("cheap_tests: patch mismatch")
+    boot = cheap.get("bootstrap") or {}
+    if int(boot.get("draws", -1)) != 1000 or int(boot.get("seed", -1)) != 13 or int(boot.get("block_side_vox", -1)) != 1043 or int(boot.get("n_blocks", -1)) != 229:
+        errors.append("cheap_tests: bootstrap geometry mismatch")
+    summary = cheap.get("summary") or {}
+    if summary.get("kept") != []:
+        errors.append("cheap_tests: summary.kept must be empty")
+    variants = cheap.get("variants") or {}
+    expected = {
+        "mirror_tta_x_average": "rejected",
+        "mirror_tta_x_flipped_only_diagnostic": "rejected",
+        "view_side_128_seed13": "rejected",
+        "finetune_control_seed13": "not_adopted",
+        "finetune_label_smoothing_0_1_seed13": "rejected",
+        "finetune_dice_bce_seed13": "rejected",
+    }
+    for name, verdict in expected.items():
+        rec = variants.get(name) or {}
+        if rec.get("verdict") != verdict:
+            errors.append(f"cheap_tests: {name} verdict must be {verdict}")
+        for metric in ("average_precision", "best_f0_5", "f0_5_at_0_5"):
+            if rec.get("kind", "").startswith("training"):
+                seed_block = ((rec.get("per_seed") or {}).get("13") or {})
+                entry = seed_block.get("paired_bootstrap_delta_b_minus_a") or {}
+            elif name == "view_side_128_seed13":
+                seed_block = ((rec.get("per_seed") or {}).get("13") or {})
+                entry = seed_block.get("paired_bootstrap_delta_b_minus_a") or {}
+            else:
+                ens = rec.get("ensemble") or {}
+                entry = ens.get("paired_bootstrap_delta_b_minus_a") or {}
+            block = entry.get(metric) or {}
+            lo = finite(block.get("ci95_low"), f"cheap_tests {name} {metric} ci95_low")
+            hi = finite(block.get("ci95_high"), f"cheap_tests {name} {metric} ci95_high")
+            if lo > hi:
+                errors.append(f"cheap_tests: {name} {metric} inverted CI")
+            if int(block.get("finite_draws", -1)) != 1000 or int(block.get("n_draws", -1)) != 1000:
+                errors.append(f"cheap_tests: {name} {metric} draws not all finite")
+    multi = cheap.get("multi_seed_finetune_followup")
+    if multi is not None:
+        if int(multi.get("draws", -1)) != 1000 or int(multi.get("seed", -1)) != 13 or int(multi.get("block_side_vox", -1)) != 1043 or int(multi.get("n_blocks", -1)) != 229:
+            errors.append("cheap_tests: multi-seed follow-up bootstrap geometry mismatch")
+        per_seed_multi = multi.get("per_seed") or {}
+        if sorted(per_seed_multi, key=int) != ["27", "42"]:
+            errors.append("cheap_tests: multi-seed follow-up seed set mismatch")
+        for seed in ("27", "42"):
+            rec = per_seed_multi.get(seed) or {}
+            obs_blocks = rec.get("observed") or {}
+            for arm in ("base", "control", "dice"):
+                arm_obs = obs_blocks.get(arm) or {}
+                for metric in ("average_precision", "best_f0_5", "f0_5_at_0_5"):
+                    value = finite(arm_obs.get(metric), f"cheap_tests multi seed {seed} {arm} {metric}")
+                    if not (0.0 <= value <= 1.0):
+                        errors.append(f"cheap_tests: multi seed {seed} {arm} {metric} outside [0,1]")
+            contrasts = rec.get("contrasts") or {}
+            for cname in ("control_minus_base", "dice_minus_base", "dice_minus_control"):
+                contrast = contrasts.get(cname) or {}
+                for metric in ("average_precision", "best_f0_5", "f0_5_at_0_5"):
+                    rec_m = contrast.get(metric) or {}
+                    finite(rec_m.get("observed_delta"), f"cheap_tests multi seed {seed} {cname} {metric} observed_delta")
+                    boot_m = rec_m.get("bootstrap_delta") or {}
+                    lo = finite(boot_m.get("ci95_low"), f"cheap_tests multi seed {seed} {cname} {metric} ci95_low")
+                    hi = finite(boot_m.get("ci95_high"), f"cheap_tests multi seed {seed} {cname} {metric} ci95_high")
+                    if lo > hi:
+                        errors.append(f"cheap_tests: multi seed {seed} {cname} {metric} inverted CI")
+                    if int(boot_m.get("finite_draws", -1)) != 1000 or int(boot_m.get("n_draws", -1)) != 1000:
+                        errors.append(f"cheap_tests: multi seed {seed} {cname} {metric} draws not all finite")
+    pub = cheap.get("public_release_reference") or {}
+    if (
+        pub.get("public_weights_unchanged") is not True
+        or pub.get("published_in_release") is not True
+        or pub.get("weights_release_tag") != "v1.0.0"
+        or len(str(pub.get("weights_release_commit", ""))) != 40
+        or pub.get("local_only") is not False
+        or pub.get("not_in_public_release_until_pushed") is not False
+    ):
+        errors.append("cheap_tests: public release reference flags invalid")
+    gov = cheap.get("governance") or {}
+    for key in ("pherc0139_evaluated", "holdout_evaluated", "paris4_included", "r4_0_modified", "r4_1_modified", "raw_scans_redistributed", "labels_redistributed", "per_point_scores_redistributed"):
+        if gov.get(key) is not False:
+            errors.append(f"cheap_tests governance.{key} must be false")
+
+    def forbidden_keys(obj: Any) -> list[str]:
+        found: list[str] = []
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in {"tile_key_zyx", "bbox_zyx", "points_zyx", "scores", "prob_DHW", "raw_ct", "voxel_zyx"}:
+                    found.append(k)
+                found.extend(forbidden_keys(v))
+        elif isinstance(obj, list):
+            for item in obj:
+                found.extend(forbidden_keys(item))
+        return found
+
+    bad_keys = forbidden_keys(cheap)
+    if bad_keys:
+        errors.append(f"cheap_tests: forbidden per-data keys present: {sorted(set(bad_keys))}")
+
+
+def check_surface_variant(errors: list[str], surf: dict[str, Any]) -> None:
+    if surf.get("schema") != "r4-0-surface3d2d-variant-v1":
+        errors.append("surface_variant: unexpected schema")
+    if surf.get("status") != "SURFACE3D2D_VARIANT_TESTED":
+        errors.append("surface_variant: unexpected status")
+    val = surf.get("validation") or {}
+    if val.get("partition") != "validation" or val.get("scroll") != "PHerc1667" or val.get("seed_only") is not True:
+        errors.append("surface_variant: validation scope mismatch")
+    if int(val.get("tiles", -1)) != 1891 or int(val.get("points", -1)) != 158385:
+        errors.append("surface_variant: validation counts mismatch")
+    if int(val.get("positive_points", -1)) != 63249 or int(val.get("negative_points", -1)) != 95136:
+        errors.append("surface_variant: positive/negative mismatch")
+    if int(val.get("patch_side_vox", -1)) != 128:
+        errors.append("surface_variant: patch mismatch")
+    boot = surf.get("bootstrap") or {}
+    if int(boot.get("draws", -1)) != 1000 or int(boot.get("seed", -1)) != 13 or int(boot.get("block_side_vox", -1)) != 1043 or int(boot.get("n_blocks", -1)) != 229:
+        errors.append("surface_variant: bootstrap geometry mismatch")
+    if int(boot.get("validation_points", -1)) != 158385 or int(boot.get("validation_positives", -1)) != 63249:
+        errors.append("surface_variant: bootstrap validation counts mismatch")
+    summary = surf.get("summary") or {}
+    if summary.get("kept") != []:
+        errors.append("surface_variant: summary.kept must be empty")
+    variant = surf.get("variant") or {}
+    if variant.get("verdict") != "rejected":
+        errors.append("surface_variant: verdict must be rejected")
+    obs = variant.get("observed") or {}
+    for name in ("r4_0_ensemble", "r4_0_seed27", "surface2d_s13", "surface2d_s27", "surface2d_s42", "surface2d_ensemble"):
+        rec = obs.get(name) or {}
+        for metric in ("average_precision", "best_f0_5", "f0_5_at_0_5"):
+            value = finite(rec.get(metric), f"surface_variant {name} {metric}")
+            if not (0.0 <= value <= 1.0):
+                errors.append(f"surface_variant: {name} {metric} outside [0,1]")
+    ens_ap = finite((obs.get("surface2d_ensemble") or {}).get("average_precision"), "surface ens AP")
+    base_ap = finite((obs.get("r4_0_ensemble") or {}).get("average_precision"), "surface baseline AP")
+    if ens_ap >= base_ap:
+        errors.append("surface_variant: expected rejected variant below baseline AP")
+    deltas = variant.get("paired_bootstrap_deltas") or {}
+    required_delta_keys = [
+        "surface2d_ensemble_minus_r4_0_ensemble",
+        "surface2d_s13_minus_r4_0_ensemble",
+        "surface2d_s27_minus_r4_0_ensemble",
+        "surface2d_s42_minus_r4_0_ensemble",
+        "surface2d_ensemble_minus_r4_0_seed27",
+    ]
+    obs_alias = {
+        "surface2d_ensemble_minus_r4_0_ensemble": ("surface2d_ensemble", "r4_0_ensemble"),
+        "surface2d_s13_minus_r4_0_ensemble": ("surface2d_s13", "r4_0_ensemble"),
+        "surface2d_s27_minus_r4_0_ensemble": ("surface2d_s27", "r4_0_ensemble"),
+        "surface2d_s42_minus_r4_0_ensemble": ("surface2d_s42", "r4_0_ensemble"),
+        "surface2d_ensemble_minus_r4_0_seed27": ("surface2d_ensemble", "r4_0_seed27"),
+    }
+    for key in required_delta_keys:
+        rec = deltas.get(key) or {}
+        obs_delta = rec.get("observed_delta") or {}
+        fin_delta = rec.get("bootstrap_delta") or {}
+        arm_a, arm_b = obs_alias[key]
+        for metric in ("average_precision", "best_f0_5", "f0_5_at_0_5"):
+            actual_delta = finite(obs_delta.get(metric), f"surface_variant {key} observed_delta {metric}")
+            expected_delta = finite((obs.get(arm_a) or {}).get(metric), f"surface_variant {arm_a} {metric}") - finite((obs.get(arm_b) or {}).get(metric), f"surface_variant {arm_b} {metric}")
+            if abs(actual_delta - expected_delta) > 1e-6:
+                errors.append(f"surface_variant: {key} {metric} observed_delta inconsistent with arms")
+            entry = fin_delta.get(metric) or {}
+            lo = finite(entry.get("ci95_low"), f"surface_variant {key} {metric}.ci95_low")
+            hi = finite(entry.get("ci95_high"), f"surface_variant {key} {metric}.ci95_high")
+            if lo > hi:
+                errors.append(f"surface_variant: {key} {metric} inverted CI")
+            if int(entry.get("finite_draws", -1)) != 1000 or int(entry.get("n_draws", -1)) != 1000:
+                errors.append(f"surface_variant: {key} {metric} draws not all finite")
+    diag = variant.get("no_skill_diagnostic") or {}
+    prev_expected = 63249.0 / 158385.0
+    allpos_expected = (1.25 * 63249.0) / (1.25 * 63249.0 + 95136.0)
+    assert_close(diag.get("validation_prevalence"), prev_expected, "surface_variant no_skill prevalence", 1e-9)
+    assert_close(diag.get("all_positive_f0_5_at_0_5"), allpos_expected, "surface_variant no_skill all-positive F0.5", 1e-9)
+    assert_close(diag.get("ensemble_ap_minus_prevalence"), ens_ap - prev_expected, "surface_variant no_skill AP delta", 1e-6)
+    assert_close(diag.get("ensemble_f0_5_at_0_5_minus_all_positive"), finite((obs.get("surface2d_ensemble") or {}).get("f0_5_at_0_5"), "surface ens F0.5") - allpos_expected, "surface_variant no_skill F0.5 delta", 1e-6)
+    if not str(diag.get("note", "")).strip():
+        errors.append("surface_variant: no-skill diagnostic note missing")
+    tr = variant.get("training") or {}
+    if int(tr.get("selected_tiles", -1)) != 320 or tr.get("validation_labels_used_in_training_or_selection") is not False:
+        errors.append("surface_variant: training policy mismatch")
+    models = tr.get("models") or {}
+    if sorted(models) != ["13", "27", "42"]:
+        errors.append("surface_variant: model seeds mismatch")
+    for seed in ("13", "27", "42"):
+        rec = models.get(seed) or {}
+        if len(str(rec.get("model_sha256", ""))) != 64:
+            errors.append(f"surface_variant: model seed {seed} sha missing")
+    pub = surf.get("public_release_reference") or {}
+    if (
+        pub.get("public_weights_unchanged") is not True
+        or pub.get("published_in_release") is not True
+        or pub.get("weights_release_tag") != "v1.0.0"
+        or len(str(pub.get("weights_release_commit", ""))) != 40
+        or pub.get("local_only") is not False
+        or pub.get("not_in_public_release_until_pushed") is not False
+    ):
+        errors.append("surface_variant: public release reference flags invalid")
+    gov = surf.get("governance") or {}
+    for key in ("pherc0139_evaluated", "holdout_evaluated", "paris4_included", "r4_0_modified", "r4_1_modified", "raw_scans_redistributed", "labels_redistributed", "per_point_scores_redistributed"):
+        if gov.get(key) is not False:
+            errors.append(f"surface_variant governance.{key} must be false")
+
+    def forbidden_keys(obj: Any) -> list[str]:
+        found: list[str] = []
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in {"tile_key_zyx", "bbox_zyx", "points_zyx", "scores", "prob_DHW", "raw_ct", "voxel_zyx", "tile_keys"}:
+                    found.append(k)
+                found.extend(forbidden_keys(v))
+        elif isinstance(obj, list):
+            for item in obj:
+                found.extend(forbidden_keys(item))
+        return found
+
+    bad_keys = forbidden_keys(surf)
+    if bad_keys:
+        errors.append(f"surface_variant: forbidden per-data keys present: {sorted(set(bad_keys))}")
+
+
 def check_weights(errors: list[str], verification: dict[str, Any]) -> None:
     if verification.get("status") != "WEIGHTS_VERIFICATION_PASS":
         errors.append("weights verification status is not PASS")
@@ -305,14 +781,18 @@ def check_aux(errors: list[str]) -> None:
     if status.get("pherc0139_evaluated") is not False or status.get("holdout_evaluated") is not False:
         errors.append("r4_1_status: governance flags invalid")
     figures = sorted((ROOT / "results" / "figures").glob("*.svg"))
-    if [p.name for p in figures] != ["patch_sensitivity.svg", "validation_summary.svg"]:
+    if [p.name for p in figures] != ["ensemble_summary.svg", "patch_sensitivity.svg", "qualitative_example.svg", "validation_summary.svg"]:
         errors.append(f"figures: unexpected set {[p.name for p in figures]}")
     for path in figures:
         try:
             ET.parse(path)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{path.name}: invalid XML ({exc})")
-    for required in ("README.md", "TECHNICAL_REPORT.md", "LIMITATIONS_AND_NEGATIVES.md", "SUBMISSION_GUIDE.md", "DISCORD_POST.md", "LICENSE", "THIRD_PARTY_NOTICES.md"):
+        if path.name in {"qualitative_example.svg", "ensemble_summary.svg"}:
+            svg_text = path.read_text(encoding="utf-8")
+            if "<image" in svg_text.lower() or "data:image" in svg_text.lower():
+                errors.append(f"{path.name}: embedded image/base64 content is not allowed")
+    for required in ("README.md", "TECHNICAL_REPORT.md", "LIMITATIONS_AND_NEGATIVES.md", "SUBMISSION_GUIDE.md", "FINAL_SUBMISSION_DOSSIER.md", "DISCORD_POST.md", "LICENSE", "THIRD_PARTY_NOTICES.md"):
         if not (ROOT / required).is_file():
             errors.append(f"missing required document {required}")
     readme = (ROOT / "README.md").read_text(encoding="utf-8") if (ROOT / "README.md").is_file() else ""
@@ -325,6 +805,7 @@ def main() -> int:
     checked = 0
     check_files(errors)
     checked = check_checksums(errors, checked)
+    summary: dict[str, Any] = {}
     try:
         summary = read_json(ROOT / "results" / "r4_0_3seed_summary.json")
         check_summary(errors, summary)
@@ -335,11 +816,32 @@ def main() -> int:
         check_sensitivity(errors, sens)
     except Exception as exc:  # noqa: BLE001
         errors.append(f"sensitivity: cannot load ({exc})")
+    verification = None
     try:
         verification = read_json(ROOT / "results" / "weights_verification.json")
         check_weights(errors, verification)
     except Exception as exc:  # noqa: BLE001
         errors.append(f"weights_verification: cannot load ({exc})")
+    try:
+        qualitative = read_json(ROOT / "results" / "r4_0_qualitative_example.json")
+        check_qualitative(errors, qualitative, verification)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"qualitative: cannot load ({exc})")
+    try:
+        ensemble = read_json(ROOT / "results" / "r4_0_ensemble_validation.json")
+        check_ensemble(errors, ensemble, summary, verification)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"ensemble: cannot load ({exc})")
+    try:
+        cheap = read_json(ROOT / "results" / "r4_0_cheap_improvement_tests.json")
+        check_cheap_tests(errors, cheap)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"cheap_tests: cannot load ({exc})")
+    try:
+        surface_variant = read_json(ROOT / "results" / "r4_0_surface3d2d_variant.json")
+        check_surface_variant(errors, surface_variant)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"surface_variant: cannot load ({exc})")
     try:
         check_aux(errors)
     except Exception as exc:  # noqa: BLE001

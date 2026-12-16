@@ -13,11 +13,12 @@ internal validation):
 
 The `.pt` files are excluded from git (`.gitignore`) to keep the repository
 small. Download them from the repository's **Releases** page
-(<https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.0>)
-and place them in this `weights/` directory, or run:
+(<https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.1>;
+the same files are also in v1.0.0) and place them in this `weights/` directory,
+or run:
 
 ```bash
-gh release download v1.0.0 --dir weights \
+gh release download v1.0.1 --dir weights \
   --pattern 'r4_0_seed*_teacher.pt'
 ```
 

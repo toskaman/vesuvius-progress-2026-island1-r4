@@ -1,0 +1,1304 @@
+{
+  "schema": "r4-0-cheap-improvement-tests-v1",
+  "status": "CHEAP_IMPROVEMENT_TESTS_COMPLETE",
+  "generated_at_utc": "2026-12-16T19:30:40Z",
+  "public_release_reference": {
+    "release_tag": "v1.0.1",
+    "weights_release_tag": "v1.0.0",
+    "weights_release_commit": "b86fd26e03bcc9cf22ac8c5e275d7d0a0485e10c",
+    "public_weights_unchanged": true,
+    "published_in_release": true,
+    "local_only": false,
+    "not_in_public_release_until_pushed": false
+  },
+  "summary": {
+    "kept": [],
+    "rejected": [
+      "mirror TTA along x (3-seed probability average)",
+      "label smoothing 0.1 in matched short fine-tune",
+      "0.5 BCE + 0.5 soft Dice in matched short fine-tune",
+      "larger inference context view_side=128 (seed 13)",
+      "multi-seed short fine-tune follow-up (seeds 27/42): control/Dice gains not robust"
+    ],
+    "headline": "No tested cheap modification gave a robust enough improvement to adopt. The public R4.0 weights (unchanged from v1.0.0) and the package headline metrics stay unchanged."
+  },
+  "validation": {
+    "partition": "validation",
+    "scroll": "PHerc1667",
+    "seed_only": true,
+    "tiles": 1891,
+    "points": 158385,
+    "positive_points": 63249,
+    "negative_points": 95136,
+    "patch_side_vox": 128,
+    "patch_side_mm": 0.307072,
+    "view_side_vox_reference": 96,
+    "spacing_um": 2.399,
+    "strict_crop_view": "CroppedVolumeView",
+    "all_predictions_finite": true,
+    "source_metrics_replicated": true
+  },
+  "baseline": {
+    "model": "R4.0 public seed-only teacher weights; no TTA",
+    "weights_sha256": {
+      "13": "562e52b0857ccdcc7b3adc5ad24d1afbce1dcb46eb537633aa8be00e00579873",
+      "27": "574671c3e7fcb780c994858220e4e5f3d622797db3b0bd3920b8da6990794451",
+      "42": "899982a761075c0b9f45b044bb0281d9d4555527b6df69e33ec49e324af5fc50"
+    },
+    "observed": {
+      "13": {
+        "average_precision": 0.45648095718840237,
+        "best_f0_5": 0.48237624526804174,
+        "best_f0_5_threshold": 0.5171326994895935,
+        "f0_5_at_0_5": 0.481760285565632
+      },
+      "27": {
+        "average_precision": 0.4846265234533844,
+        "best_f0_5": 0.5107827943329138,
+        "best_f0_5_threshold": 0.5353957414627075,
+        "f0_5_at_0_5": 0.49909138996839875
+      },
+      "42": {
+        "average_precision": 0.4771766408284682,
+        "best_f0_5": 0.5010840676194535,
+        "best_f0_5_threshold": 0.5199476480484009,
+        "f0_5_at_0_5": 0.49814305261100333
+      },
+      "ensemble": {
+        "average_precision": 0.47765633712630495,
+        "best_f0_5": 0.5014817500906555,
+        "best_f0_5_threshold": 0.5289691587289175,
+        "f0_5_at_0_5": 0.49706285346259166
+      }
+    }
+  },
+  "bootstrap": {
+    "method": "paired spatial block bootstrap; same resampled blocks for baseline and variant",
+    "draws": 1000,
+    "seed": 13,
+    "block_side_vox": 1043,
+    "block_side_mm": 2.502157,
+    "n_blocks": 229
+  },
+  "variants": {
+    "mirror_tta_x_average": {
+      "kind": "inference",
+      "description": "For each public weight, average the original probability map and the probability map from the crop mirrored along x (axis 2), then unmirror; final score is the arithmetic mean of normal and mirrored probabilities. Seeds 13, 27 and 42 are scored on all 1,891 tiles; ensemble is the mean over the three seeds.",
+      "config": {
+        "axes": [
+          2
+        ],
+        "seeds": [
+          13,
+          27,
+          42
+        ],
+        "patch_side_vox": 128,
+        "extra_mirrored_forward_pass_per_seed": true
+      },
+      "measured_elapsed_seconds": 1099.6,
+      "per_seed": {
+        "13": {
+          "baseline": {
+            "average_precision": 0.45648095718840237,
+            "best_f0_5": 0.48237624526804174,
+            "best_f0_5_threshold": 0.5171326994895935,
+            "f0_5_at_0_5": 0.481760285565632
+          },
+          "variant": {
+            "average_precision": 0.46406548043431584,
+            "best_f0_5": 0.48791762875273137,
+            "best_f0_5_threshold": 0.5165928304195404,
+            "f0_5_at_0_5": 0.4869296738013345
+          },
+          "delta": {
+            "average_precision": 0.007584523245913466,
+            "best_f0_5": 0.005541383484689633,
+            "best_f0_5_threshold": -0.0005398690700531006,
+            "f0_5_at_0_5": 0.00516938823570251
+          },
+          "paired_bootstrap_delta_b_minus_a": {
+            "average_precision": {
+              "mean": 0.006802118332101423,
+              "ci95_low": -0.008405378709480915,
+              "ci95_high": 0.022249272575899634,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.202,
+              "prob_delta_gt_zero": 0.798
+            },
+            "best_f0_5": {
+              "mean": 0.004828404478325335,
+              "ci95_low": -1.4585000387502781e-05,
+              "ci95_high": 0.009570553877381672,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.026,
+              "prob_delta_gt_zero": 0.974
+            },
+            "f0_5_at_0_5": {
+              "mean": 0.005082633669298613,
+              "ci95_low": 0.0010820135603905711,
+              "ci95_high": 0.008512422064796856,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.003,
+              "prob_delta_gt_zero": 0.997
+            }
+          }
+        },
+        "27": {
+          "baseline": {
+            "average_precision": 0.4846265234533844,
+            "best_f0_5": 0.5107827943329138,
+            "best_f0_5_threshold": 0.5353957414627075,
+            "f0_5_at_0_5": 0.49909138996839875
+          },
+          "variant": {
+            "average_precision": 0.4916365326089194,
+            "best_f0_5": 0.5111711410317545,
+            "best_f0_5_threshold": 0.5394608676433563,
+            "f0_5_at_0_5": 0.49952239637374296
+          },
+          "delta": {
+            "average_precision": 0.0070100091555349575,
+            "best_f0_5": 0.0003883466988406914,
+            "best_f0_5_threshold": 0.004065126180648804,
+            "f0_5_at_0_5": 0.0004310064053442142
+          },
+          "paired_bootstrap_delta_b_minus_a": {
+            "average_precision": {
+              "mean": 0.006761000039129989,
+              "ci95_low": -0.004557456779616925,
+              "ci95_high": 0.01746711614062384,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.117,
+              "prob_delta_gt_zero": 0.883
+            },
+            "best_f0_5": {
+              "mean": 0.0006993042642366186,
+              "ci95_low": -0.002238245822894477,
+              "ci95_high": 0.004295814551105525,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.339,
+              "prob_delta_gt_zero": 0.661
+            },
+            "f0_5_at_0_5": {
+              "mean": 0.00038993847084754015,
+              "ci95_low": -0.0017234415061889677,
+              "ci95_high": 0.002443257640269716,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.363,
+              "prob_delta_gt_zero": 0.637
+            }
+          }
+        },
+        "42": {
+          "baseline": {
+            "average_precision": 0.4771766408284682,
+            "best_f0_5": 0.5010840676194535,
+            "best_f0_5_threshold": 0.5199476480484009,
+            "f0_5_at_0_5": 0.49814305261100333
+          },
+          "variant": {
+            "average_precision": 0.4750979870703938,
+            "best_f0_5": 0.5019146510670401,
+            "best_f0_5_threshold": 0.5218643844127655,
+            "f0_5_at_0_5": 0.49778966687961645
+          },
+          "delta": {
+            "average_precision": -0.0020786537580744224,
+            "best_f0_5": 0.0008305834475866858,
+            "best_f0_5_threshold": 0.001916736364364624,
+            "f0_5_at_0_5": -0.00035338573138687934
+          },
+          "paired_bootstrap_delta_b_minus_a": {
+            "average_precision": {
+              "mean": -0.0018684732722499997,
+              "ci95_low": -0.011052273477275318,
+              "ci95_high": 0.007073368024565914,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.653,
+              "prob_delta_gt_zero": 0.347
+            },
+            "best_f0_5": {
+              "mean": 0.0010161415964330851,
+              "ci95_low": -0.007403424784976878,
+              "ci95_high": 0.009280766147488946,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.401,
+              "prob_delta_gt_zero": 0.599
+            },
+            "f0_5_at_0_5": {
+              "mean": -0.00019140233392367866,
+              "ci95_low": -0.0074343195471292855,
+              "ci95_high": 0.006866364701700908,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.522,
+              "prob_delta_gt_zero": 0.478
+            }
+          }
+        }
+      },
+      "ensemble": {
+        "baseline": {
+          "average_precision": 0.47765633712630495,
+          "best_f0_5": 0.5014817500906555,
+          "best_f0_5_threshold": 0.5289691587289175,
+          "f0_5_at_0_5": 0.49706285346259166
+        },
+        "variant": {
+          "average_precision": 0.4814685906906362,
+          "best_f0_5": 0.5024264247389344,
+          "best_f0_5_threshold": 0.5283281604448954,
+          "f0_5_at_0_5": 0.4979741757080972
+        },
+        "delta": {
+          "average_precision": 0.003812253564331236,
+          "best_f0_5": 0.0009446746482788537,
+          "best_f0_5_threshold": -0.0006409982840220874,
+          "f0_5_at_0_5": 0.0009113222455055525
+        },
+        "paired_bootstrap_delta_b_minus_a": {
+          "average_precision": {
+            "mean": 0.003525516641565402,
+            "ci95_low": -0.006422236392646765,
+            "ci95_high": 0.013192283914041389,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 0.245,
+            "prob_delta_gt_zero": 0.755
+          },
+          "best_f0_5": {
+            "mean": 0.0013423497496919492,
+            "ci95_low": -0.0034977685170725025,
+            "ci95_high": 0.00603854571047013,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 0.282,
+            "prob_delta_gt_zero": 0.718
+          },
+          "f0_5_at_0_5": {
+            "mean": 0.0009761179726835758,
+            "ci95_low": -0.002117688162820262,
+            "ci95_high": 0.003967312540493734,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 0.278,
+            "prob_delta_gt_zero": 0.722
+          }
+        }
+      },
+      "verdict": "rejected",
+      "reason": "Ensemble AP +0.00381 [−0.00642; +0.01319], best F0.5 +0.00094 [−0.00350; +0.00604], F0.5@0.5 +0.00091 [−0.00212; +0.00397]: intervals include zero. Seed 42 AP is lower (−0.00208). Only seed 13 F0.5@0.5 is clearly positive (+0.00517 [0.00108; 0.00851]); not consistent across seeds; rejected as a robust gain."
+    },
+    "mirror_tta_x_flipped_only_diagnostic": {
+      "kind": "inference_diagnostic",
+      "description": "Diagnostic single-pass prediction on the x-mirrored crop (not averaged with the original); shows that the mirror changes rankings and can degrade some seeds. Not a TTA score.",
+      "config": {
+        "axes": [
+          2
+        ],
+        "seeds": [
+          13,
+          27,
+          42
+        ]
+      },
+      "per_seed": {
+        "13": {
+          "baseline": {
+            "average_precision": 0.45648095718840237,
+            "best_f0_5": 0.48237624526804174,
+            "best_f0_5_threshold": 0.5171326994895935,
+            "f0_5_at_0_5": 0.481760285565632
+          },
+          "variant": {
+            "average_precision": 0.4663496010803061,
+            "best_f0_5": 0.489290543108472,
+            "best_f0_5_threshold": 0.5131593346595764,
+            "f0_5_at_0_5": 0.48872794656657575
+          },
+          "delta": {
+            "average_precision": 0.009868643891903728,
+            "best_f0_5": 0.006914297840430239,
+            "best_f0_5_threshold": -0.00397336483001709,
+            "f0_5_at_0_5": 0.006967661000943759
+          },
+          "paired_bootstrap_delta_b_minus_a": {
+            "average_precision": {
+              "mean": 0.008734412860513505,
+              "ci95_low": -0.018396117678027867,
+              "ci95_high": 0.03394441400063394,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.263,
+              "prob_delta_gt_zero": 0.737
+            },
+            "best_f0_5": {
+              "mean": 0.005975779449399644,
+              "ci95_low": -0.004371515385218618,
+              "ci95_high": 0.014824720043324253,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.103,
+              "prob_delta_gt_zero": 0.897
+            },
+            "f0_5_at_0_5": {
+              "mean": 0.006871036223147559,
+              "ci95_low": -0.0013625175631779615,
+              "ci95_high": 0.014855822775489079,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.056,
+              "prob_delta_gt_zero": 0.944
+            }
+          }
+        },
+        "27": {
+          "baseline": {
+            "average_precision": 0.4846265234533844,
+            "best_f0_5": 0.5107827943329138,
+            "best_f0_5_threshold": 0.5353957414627075,
+            "f0_5_at_0_5": 0.49909138996839875
+          },
+          "variant": {
+            "average_precision": 0.4928805702626355,
+            "best_f0_5": 0.508328405919094,
+            "best_f0_5_threshold": 0.5423048734664917,
+            "f0_5_at_0_5": 0.49785391662677847
+          },
+          "delta": {
+            "average_precision": 0.00825404680925107,
+            "best_f0_5": -0.0024543884138198413,
+            "best_f0_5_threshold": 0.00690913200378418,
+            "f0_5_at_0_5": -0.0012374733416202766
+          },
+          "paired_bootstrap_delta_b_minus_a": {
+            "average_precision": {
+              "mean": 0.007744449222747229,
+              "ci95_low": -0.013076926000075404,
+              "ci95_high": 0.027125590076962854,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.239,
+              "prob_delta_gt_zero": 0.761
+            },
+            "best_f0_5": {
+              "mean": -0.001799361637729612,
+              "ci95_low": -0.006749999170995281,
+              "ci95_high": 0.0032955403963874056,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.769,
+              "prob_delta_gt_zero": 0.231
+            },
+            "f0_5_at_0_5": {
+              "mean": -0.0013068472425949475,
+              "ci95_low": -0.0046198670675700534,
+              "ci95_high": 0.002090895046907398,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.787,
+              "prob_delta_gt_zero": 0.213
+            }
+          }
+        },
+        "42": {
+          "baseline": {
+            "average_precision": 0.4771766408284682,
+            "best_f0_5": 0.5010840676194535,
+            "best_f0_5_threshold": 0.5199476480484009,
+            "f0_5_at_0_5": 0.49814305261100333
+          },
+          "variant": {
+            "average_precision": 0.4672900128284104,
+            "best_f0_5": 0.49269437487938567,
+            "best_f0_5_threshold": 0.5108846426010132,
+            "f0_5_at_0_5": 0.4924045778072549
+          },
+          "delta": {
+            "average_precision": -0.009886628000057851,
+            "best_f0_5": -0.008389692740067789,
+            "best_f0_5_threshold": -0.009063005447387695,
+            "f0_5_at_0_5": -0.00573847480374845
+          },
+          "paired_bootstrap_delta_b_minus_a": {
+            "average_precision": {
+              "mean": -0.009369555188907192,
+              "ci95_low": -0.027116588764309193,
+              "ci95_high": 0.007513934822695313,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.871,
+              "prob_delta_gt_zero": 0.129
+            },
+            "best_f0_5": {
+              "mean": -0.007091802146212056,
+              "ci95_low": -0.022637256988688133,
+              "ci95_high": 0.007715729561194632,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.823,
+              "prob_delta_gt_zero": 0.177
+            },
+            "f0_5_at_0_5": {
+              "mean": -0.005387796578194402,
+              "ci95_low": -0.019026592988677243,
+              "ci95_high": 0.007189128850859617,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.785,
+              "prob_delta_gt_zero": 0.215
+            }
+          }
+        }
+      },
+      "ensemble": {
+        "baseline": {
+          "average_precision": 0.47765633712630495,
+          "best_f0_5": 0.5014817500906555,
+          "best_f0_5_threshold": 0.5289691587289175,
+          "f0_5_at_0_5": 0.49706285346259166
+        },
+        "variant": {
+          "average_precision": 0.4826532184485195,
+          "best_f0_5": 0.501132548499114,
+          "best_f0_5_threshold": 0.519162635008494,
+          "f0_5_at_0_5": 0.49750994456102987
+        },
+        "delta": {
+          "average_precision": 0.004996881322214541,
+          "best_f0_5": -0.00034920159154150365,
+          "best_f0_5_threshold": -0.009806523720423455,
+          "f0_5_at_0_5": 0.0004470910984382126
+        },
+        "paired_bootstrap_delta_b_minus_a": {
+          "average_precision": {
+            "mean": 0.004404480163704717,
+            "ci95_low": -0.01367819426355037,
+            "ci95_high": 0.02301044150726571,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 0.323,
+            "prob_delta_gt_zero": 0.677
+          },
+          "best_f0_5": {
+            "mean": 0.00011857031801390427,
+            "ci95_low": -0.008986765614944008,
+            "ci95_high": 0.009819728585162306,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 0.489,
+            "prob_delta_gt_zero": 0.511
+          },
+          "f0_5_at_0_5": {
+            "mean": 0.0005615353225880769,
+            "ci95_low": -0.005025121732095359,
+            "ci95_high": 0.006334332785671102,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 0.436,
+            "prob_delta_gt_zero": 0.564
+          }
+        }
+      },
+      "verdict": "rejected",
+      "reason": "Changes predictions: seed 13 AP +0.00987, seed 27 +0.00825, seed 42 −0.00989; ensemble AP +0.00500 but best F0.5 −0.00035 and all ensemble intervals include zero. Used only to explain that the two-pass average is the relevant TTA test."
+    },
+    "view_side_128_seed13": {
+      "kind": "inference",
+      "description": "Inference-only override of model.config.view_side from 96 to 128 (larger 3D context, unchanged weights, same 128-voxel evaluation patches and same validation points).",
+      "config": {
+        "seed": 13,
+        "view_side_vox": 128,
+        "view_compute_ratio_vs_96": 2.3703703703703702
+      },
+      "measured_elapsed_seconds": 815.1,
+      "per_seed": {
+        "13": {
+          "baseline": {
+            "average_precision": 0.45648095718840237,
+            "best_f0_5": 0.48237624526804174,
+            "best_f0_5_threshold": 0.5171326994895935,
+            "f0_5_at_0_5": 0.481760285565632
+          },
+          "variant": {
+            "average_precision": 0.4532901723410636,
+            "best_f0_5": 0.4832629997048466,
+            "best_f0_5_threshold": 0.5068614482879639,
+            "f0_5_at_0_5": 0.48241559113938093
+          },
+          "delta": {
+            "average_precision": -0.0031907848473387568,
+            "best_f0_5": 0.0008867544368048597,
+            "best_f0_5_threshold": -0.010271251201629639,
+            "f0_5_at_0_5": 0.0006553055737489322
+          },
+          "paired_bootstrap_delta_b_minus_a": {
+            "average_precision": {
+              "mean": -0.0029276981620342227,
+              "ci95_low": -0.010357253073405804,
+              "ci95_high": 0.005318111349171923,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.776,
+              "prob_delta_gt_zero": 0.224
+            },
+            "best_f0_5": {
+              "mean": 0.00022252624767565065,
+              "ci95_low": -0.004082945508955503,
+              "ci95_high": 0.004846036804330316,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.469,
+              "prob_delta_gt_zero": 0.531
+            },
+            "f0_5_at_0_5": {
+              "mean": 0.0007186104735544701,
+              "ci95_low": -0.0033800886480200394,
+              "ci95_high": 0.00460446903526693,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.379,
+              "prob_delta_gt_zero": 0.621
+            }
+          }
+        }
+      },
+      "verdict": "rejected",
+      "reason": "AP −0.00319 [−0.01036; +0.00532], best F0.5 +0.00089 [−0.00408; +0.00485], F0.5@0.5 +0.00066 [−0.00338; +0.00460]: all intervals include zero and AP is lower; 128^3/96^3 computes 2.37× more view voxels per window. Not extended to seeds 27/42 or adopted."
+    },
+    "finetune_control_seed13": {
+      "kind": "training_followup_control",
+      "description": "Matched short fine-tune from public seed-13 teacher on frozen seed-only PHerc1667 train split: 100 updates, batch 4, lr 1.5e-4, seed 13, original loss (weighted BCE). Same batches/augmentations as the two loss variants.",
+      "config": {
+        "base_weight": "weights/r4_0_seed13_teacher.pt",
+        "base_weight_sha256": "562e52b0857ccdcc7b3adc5ad24d1afbce1dcb46eb537633aa8be00e00579873",
+        "train_rows": 5081,
+        "train_points": 776978,
+        "train_parquet_sha256": "1aa42bb18ed5258f573a5c935fdfe3bd94a86c0ba504a47cb3c34814daf7e565",
+        "updates": 100,
+        "batch_size": 4,
+        "learning_rate": 0.00015,
+        "seed": 13,
+        "matched_batch_schedule_verified": true,
+        "final_teacher_sha256": "0aa7cd3e286b3d03e9bd8cadf3e9ce51da6b973eab2b1041704dd290c27b312f"
+      },
+      "training_log": {
+        "updates_logged": 100,
+        "first20_mean_loss": 0.680703517794609,
+        "last20_mean_loss": 0.6649022966623306,
+        "last_loss": 0.6159405708312988,
+        "views_total": 400,
+        "queries_total": 118774
+      },
+      "per_seed": {
+        "13": {
+          "baseline": {
+            "average_precision": 0.45648095718840237,
+            "best_f0_5": 0.48237624526804174,
+            "best_f0_5_threshold": 0.5171326994895935,
+            "f0_5_at_0_5": 0.481760285565632
+          },
+          "variant": {
+            "average_precision": 0.46970854800144024,
+            "best_f0_5": 0.4875303369470272,
+            "best_f0_5_threshold": 0.5145098567008972,
+            "f0_5_at_0_5": 0.4863377764278455
+          },
+          "delta": {
+            "average_precision": 0.01322759081303787,
+            "best_f0_5": 0.005154091678985451,
+            "best_f0_5_threshold": -0.002622842788696289,
+            "f0_5_at_0_5": 0.004577490862213485
+          },
+          "paired_bootstrap_delta_b_minus_a": {
+            "average_precision": {
+              "mean": 0.013132196053680323,
+              "ci95_low": 0.0024263264428022752,
+              "ci95_high": 0.023775575615349175,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.009,
+              "prob_delta_gt_zero": 0.991
+            },
+            "best_f0_5": {
+              "mean": 0.004861157840145335,
+              "ci95_low": -0.00026445342867107563,
+              "ci95_high": 0.012069400899592832,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.04,
+              "prob_delta_gt_zero": 0.96
+            },
+            "f0_5_at_0_5": {
+              "mean": 0.0046018169962317975,
+              "ci95_low": -0.0007444484722834793,
+              "ci95_high": 0.009993012840333701,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.044,
+              "prob_delta_gt_zero": 0.956
+            }
+          }
+        }
+      },
+      "verdict": "not_adopted",
+      "reason": "AP vs public seed 13 improves (+0.01323 [0.00243; 0.02378]) but best F0.5 (+0.00515 [−0.00026; 0.01207]) and F0.5@0.5 (+0.00458 [−0.00074; 0.00999]) intervals include zero. Multi-seed follow-up (seeds 27 and 42, 100 updates each): control-vs-base AP +0.00097 [−0.00687; +0.00793] on seed 27 and +0.00745 [+0.00002; +0.01505] on seed 42; best F0.5 intervals include zero on both, and fixed-threshold F0.5@0.5 is positive only on seed 27 (+0.00604 [+0.00166; +0.01045]) while seed 42 includes zero (+0.00353 [−0.00077; +0.00763]). The extra training gain is inconsistent across seeds and does not give a reliable F0.5 gain; not adopted."
+    },
+    "finetune_label_smoothing_0_1_seed13": {
+      "kind": "training_loss_variant",
+      "description": "Same matched 100-update fine-tune as control, with target smoothing eps=0.1 (y' = 0.9*y + 0.05) in weighted BCE.",
+      "config": {
+        "label_smoothing": 0.1,
+        "updates": 100,
+        "batch_size": 4,
+        "learning_rate": 0.00015,
+        "seed": 13,
+        "final_teacher_sha256": "a41e6ca9ac7b5af6c356e0bf7f083d3ed1d11fc80e7250d03d102a93e74f0af8"
+      },
+      "training_log": {
+        "updates_logged": 100,
+        "first20_mean_loss": 0.6854491353034973,
+        "last20_mean_loss": 0.67083580493927,
+        "last_loss": 0.6359647512435913,
+        "views_total": 400,
+        "queries_total": 118774
+      },
+      "per_seed": {
+        "13": {
+          "baseline": {
+            "average_precision": 0.45648095718840237,
+            "best_f0_5": 0.48237624526804174,
+            "best_f0_5_threshold": 0.5171326994895935,
+            "f0_5_at_0_5": 0.481760285565632
+          },
+          "variant": {
+            "average_precision": 0.46947128088469026,
+            "best_f0_5": 0.48727093149645784,
+            "best_f0_5_threshold": 0.5140803456306458,
+            "f0_5_at_0_5": 0.4860963379425619
+          },
+          "delta": {
+            "average_precision": 0.012990323696287887,
+            "best_f0_5": 0.004894686228416101,
+            "best_f0_5_threshold": -0.003052353858947754,
+            "f0_5_at_0_5": 0.004336052376929911
+          },
+          "paired_bootstrap_delta_b_minus_a": {
+            "average_precision": {
+              "mean": 0.012898453032757303,
+              "ci95_low": 0.0022589313245169884,
+              "ci95_high": 0.023440182069977677,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.011,
+              "prob_delta_gt_zero": 0.989
+            },
+            "best_f0_5": {
+              "mean": 0.004640357096154936,
+              "ci95_low": -0.0005954377842194367,
+              "ci95_high": 0.011990218903849437,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.045,
+              "prob_delta_gt_zero": 0.955
+            },
+            "f0_5_at_0_5": {
+              "mean": 0.004362797573774234,
+              "ci95_low": -0.00118262306770784,
+              "ci95_high": 0.009963401221386664,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.059,
+              "prob_delta_gt_zero": 0.941
+            }
+          }
+        }
+      },
+      "verdict": "rejected",
+      "reason": "Versus matched control: AP −0.00024 [−0.00041; −0.00005], best F0.5 −0.00026 [−0.00056; +0.00013], F0.5@0.5 −0.00024 [−0.00065; +0.00011]. Slightly lower AP and no F0.5 gain; the large gain versus public baseline is the shared fine-tune effect, not label smoothing. Single seed."
+    },
+    "finetune_dice_bce_seed13": {
+      "kind": "training_loss_variant",
+      "description": "Same matched 100-update fine-tune as control, with 0.5 weighted BCE + 0.5 soft Dice loss on ink logits.",
+      "config": {
+        "loss": "0.5*bce+0.5*soft_dice",
+        "updates": 100,
+        "batch_size": 4,
+        "learning_rate": 0.00015,
+        "seed": 13,
+        "final_teacher_sha256": "f0d290d676d9c99b6ae919fa8998e9c52ecd006b4c9bab92671f626939887ee0"
+      },
+      "training_log": {
+        "updates_logged": 100,
+        "first20_mean_loss": 0.46518628001213075,
+        "last20_mean_loss": 0.4560695290565491,
+        "last_loss": 0.3981155753135681,
+        "views_total": 400,
+        "queries_total": 118774
+      },
+      "per_seed": {
+        "13": {
+          "baseline": {
+            "average_precision": 0.45648095718840237,
+            "best_f0_5": 0.48237624526804174,
+            "best_f0_5_threshold": 0.5171326994895935,
+            "f0_5_at_0_5": 0.481760285565632
+          },
+          "variant": {
+            "average_precision": 0.47022804363230114,
+            "best_f0_5": 0.4880709976366002,
+            "best_f0_5_threshold": 0.5217992663383484,
+            "f0_5_at_0_5": 0.4865117572273258
+          },
+          "delta": {
+            "average_precision": 0.01374708644389877,
+            "best_f0_5": 0.005694752368558487,
+            "best_f0_5_threshold": 0.004666566848754883,
+            "f0_5_at_0_5": 0.004751471661693818
+          },
+          "paired_bootstrap_delta_b_minus_a": {
+            "average_precision": {
+              "mean": 0.013636130400256378,
+              "ci95_low": 0.0026919928891033797,
+              "ci95_high": 0.02466176769091345,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.008,
+              "prob_delta_gt_zero": 0.992
+            },
+            "best_f0_5": {
+              "mean": 0.005420022344235899,
+              "ci95_low": 0.00011536877671253916,
+              "ci95_high": 0.012600881396896932,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.023,
+              "prob_delta_gt_zero": 0.977
+            },
+            "f0_5_at_0_5": {
+              "mean": 0.00471359616228204,
+              "ci95_low": 0.00044611137231343606,
+              "ci95_high": 0.009179876297437436,
+              "finite_draws": 1000,
+              "n_draws": 1000,
+              "prob_delta_le_zero": 0.01,
+              "prob_delta_gt_zero": 0.99
+            }
+          }
+        }
+      },
+      "verdict": "rejected",
+      "reason": "Versus matched control: AP +0.00052 [−0.00006; +0.00104], best F0.5 +0.00054 [0.00000; +0.00107], F0.5@0.5 +0.00017 [−0.00273; +0.00311]; versus public seed 13: AP +0.01375 [0.00269; 0.02466], best F0.5 +0.00569 [0.00012; 0.01260], F0.5@0.5 +0.00475 [0.00045; 0.00918]. Multi-seed follow-up (seeds 27/42) Dice-vs-control: AP +0.00034 [−0.00014; +0.00083] and +0.00035 [−0.00044; +0.00113]; F0.5@0.5 −0.00266 [−0.00484; −0.00052] and −0.00020 [−0.00186; +0.00157]. The incremental loss gain over control is ~0.0003-0.0005 AP, negligible and not robust across seeds or metrics; rejected as a meaningful improvement. Loss values are not comparable with control because the objectives differ."
+    }
+  },
+  "loss_contrasts_same_finetune_seed13": {
+    "note": "Paired spatial block bootstrap (1,000 draws, seed 13) between loss variants and matched control; same 158,385 points; aggregate metrics only.",
+    "ft_ls_minus_ft_control": {
+      "a": {
+        "average_precision": 0.46970854800144024,
+        "best_f0_5": 0.4875303369470272,
+        "best_f0_5_threshold": 0.5145098567008972,
+        "f0_5_at_0_5": 0.4863377764278455
+      },
+      "b": {
+        "average_precision": 0.46947128088469026,
+        "best_f0_5": 0.48727093149645784,
+        "best_f0_5_threshold": 0.5140803456306458,
+        "f0_5_at_0_5": 0.4860963379425619
+      },
+      "delta": {
+        "average_precision": -0.00023726711674998402,
+        "best_f0_5": -0.00025940545056934994,
+        "best_f0_5_threshold": -0.00042951107025146484,
+        "f0_5_at_0_5": -0.0002414384852835738
+      },
+      "bootstrap_b_minus_a": {
+        "average_precision": {
+          "mean": -0.00023374302092302125,
+          "ci95_low": -0.00041134960912608126,
+          "ci95_high": -5.237858498499951e-05,
+          "finite_draws": 1000,
+          "n_draws": 1000,
+          "prob_delta_le_zero": 0.994,
+          "prob_delta_gt_zero": 0.006
+        },
+        "best_f0_5": {
+          "mean": -0.00022080074399039834,
+          "ci95_low": -0.0005646028017014832,
+          "ci95_high": 0.00013020365198397466,
+          "finite_draws": 1000,
+          "n_draws": 1000,
+          "prob_delta_le_zero": 0.902,
+          "prob_delta_gt_zero": 0.098
+        },
+        "f0_5_at_0_5": {
+          "mean": -0.00023901942245756436,
+          "ci95_low": -0.0006480797404417191,
+          "ci95_high": 0.00010927322237106454,
+          "finite_draws": 1000,
+          "n_draws": 1000,
+          "prob_delta_le_zero": 0.893,
+          "prob_delta_gt_zero": 0.107
+        }
+      }
+    },
+    "ft_dice_minus_ft_control": {
+      "a": {
+        "average_precision": 0.46970854800144024,
+        "best_f0_5": 0.4875303369470272,
+        "best_f0_5_threshold": 0.5145098567008972,
+        "f0_5_at_0_5": 0.4863377764278455
+      },
+      "b": {
+        "average_precision": 0.47022804363230114,
+        "best_f0_5": 0.4880709976366002,
+        "best_f0_5_threshold": 0.5217992663383484,
+        "f0_5_at_0_5": 0.4865117572273258
+      },
+      "delta": {
+        "average_precision": 0.0005194956308609,
+        "best_f0_5": 0.0005406606895730359,
+        "best_f0_5_threshold": 0.007289409637451172,
+        "f0_5_at_0_5": 0.0001739807994803333
+      },
+      "bootstrap_b_minus_a": {
+        "average_precision": {
+          "mean": 0.0005039343465760562,
+          "ci95_low": -6.29582944854809e-05,
+          "ci95_high": 0.0010446553682630158,
+          "finite_draws": 1000,
+          "n_draws": 1000,
+          "prob_delta_le_zero": 0.044,
+          "prob_delta_gt_zero": 0.956
+        },
+        "best_f0_5": {
+          "mean": 0.0005588645040905656,
+          "ci95_low": 4.408716494060127e-06,
+          "ci95_high": 0.0010691724791083905,
+          "finite_draws": 1000,
+          "n_draws": 1000,
+          "prob_delta_le_zero": 0.025,
+          "prob_delta_gt_zero": 0.975
+        },
+        "f0_5_at_0_5": {
+          "mean": 0.00011177916605024213,
+          "ci95_low": -0.0027282873009942853,
+          "ci95_high": 0.0031097187267870234,
+          "finite_draws": 1000,
+          "n_draws": 1000,
+          "prob_delta_le_zero": 0.469,
+          "prob_delta_gt_zero": 0.531
+        }
+      }
+    },
+    "ft_dice_minus_ft_ls": {
+      "a": {
+        "average_precision": 0.46947128088469026,
+        "best_f0_5": 0.48727093149645784,
+        "best_f0_5_threshold": 0.5140803456306458,
+        "f0_5_at_0_5": 0.4860963379425619
+      },
+      "b": {
+        "average_precision": 0.47022804363230114,
+        "best_f0_5": 0.4880709976366002,
+        "best_f0_5_threshold": 0.5217992663383484,
+        "f0_5_at_0_5": 0.4865117572273258
+      },
+      "delta": {
+        "average_precision": 0.000756762747610884,
+        "best_f0_5": 0.0008000661401423859,
+        "best_f0_5_threshold": 0.007718920707702637,
+        "f0_5_at_0_5": 0.0004154192847639071
+      },
+      "bootstrap_b_minus_a": {
+        "average_precision": {
+          "mean": 0.0007376773674990773,
+          "ci95_low": 2.6185323235886073e-05,
+          "ci95_high": 0.0014121323990638492,
+          "finite_draws": 1000,
+          "n_draws": 1000,
+          "prob_delta_le_zero": 0.019,
+          "prob_delta_gt_zero": 0.981
+        },
+        "best_f0_5": {
+          "mean": 0.0007796652480809639,
+          "ci95_low": 1.0270510829027437e-05,
+          "ci95_high": 0.0014794637714774374,
+          "finite_draws": 1000,
+          "n_draws": 1000,
+          "prob_delta_le_zero": 0.025,
+          "prob_delta_gt_zero": 0.975
+        },
+        "f0_5_at_0_5": {
+          "mean": 0.0003507985885078065,
+          "ci95_low": -0.002725913747626406,
+          "ci95_high": 0.0035349908399436147,
+          "finite_draws": 1000,
+          "n_draws": 1000,
+          "prob_delta_le_zero": 0.424,
+          "prob_delta_gt_zero": 0.576
+        }
+      }
+    }
+  },
+  "multi_seed_finetune_followup": {
+    "note": "Matched short 100-update fine-tunes repeated for base seeds 27 and 42 (same seed-only frozen train split, same batch schedule protocol, data seed 13); paired spatial block bootstrap (1,000 draws, seed 13). Seeds 27 and 42 confirm that the Dice-vs-control loss gain is negligible; control-vs-base is inconsistent across seeds: best F0.5 intervals include zero on all seeds and fixed-threshold F0.5@0.5 is positive only on seed 27 (+0.00604 [+0.00166; +0.01045]), while seeds 13 and 42 include zero.",
+    "draws": 1000,
+    "seed": 13,
+    "block_side_vox": 1043,
+    "n_blocks": 229,
+    "per_seed": {
+      "27": {
+        "observed": {
+          "base": {
+            "average_precision": 0.4846265234533844,
+            "best_f0_5": 0.5107827943329138,
+            "best_f0_5_threshold": 0.5353957414627075,
+            "f0_5_at_0_5": 0.49909138996839875
+          },
+          "control": {
+            "average_precision": 0.48559638579306674,
+            "best_f0_5": 0.5113344414075598,
+            "best_f0_5_threshold": 0.5230146646499634,
+            "f0_5_at_0_5": 0.5051344052585754
+          },
+          "dice": {
+            "average_precision": 0.4859233377450103,
+            "best_f0_5": 0.5113938844690076,
+            "best_f0_5_threshold": 0.5357617139816284,
+            "f0_5_at_0_5": 0.5024290618522587
+          }
+        },
+        "contrasts": {
+          "control_minus_base": {
+            "average_precision": {
+              "observed_delta": 0.0009698623396823258,
+              "bootstrap_delta": {
+                "mean": 0.0011078954008924098,
+                "ci95_low": -0.006865989478705195,
+                "ci95_high": 0.007931558553487142,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.381,
+                "prob_delta_gt_zero": 0.619
+              }
+            },
+            "best_f0_5": {
+              "observed_delta": 0.0005516470746459445,
+              "bootstrap_delta": {
+                "mean": 0.0009185017934601875,
+                "ci95_low": -0.0026662995171912868,
+                "ci95_high": 0.004328888683535239,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.29,
+                "prob_delta_gt_zero": 0.71
+              }
+            },
+            "f0_5_at_0_5": {
+              "observed_delta": 0.006043015290176701,
+              "bootstrap_delta": {
+                "mean": 0.005999652405546113,
+                "ci95_low": 0.0016550995227436998,
+                "ci95_high": 0.010445146259119971,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.003,
+                "prob_delta_gt_zero": 0.997
+              }
+            }
+          },
+          "dice_minus_base": {
+            "average_precision": {
+              "observed_delta": 0.0012968142916258696,
+              "bootstrap_delta": {
+                "mean": 0.0014458756186366193,
+                "ci95_low": -0.006813082630232818,
+                "ci95_high": 0.00829558807687678,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.346,
+                "prob_delta_gt_zero": 0.654
+              }
+            },
+            "best_f0_5": {
+              "observed_delta": 0.0006110901360937282,
+              "bootstrap_delta": {
+                "mean": 0.0008967408802424278,
+                "ci95_low": -0.0027747721277018218,
+                "ci95_high": 0.004598416408176833,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.303,
+                "prob_delta_gt_zero": 0.697
+              }
+            },
+            "f0_5_at_0_5": {
+              "observed_delta": 0.003337671883859916,
+              "bootstrap_delta": {
+                "mean": 0.003337735402328966,
+                "ci95_low": 0.0005532617085385688,
+                "ci95_high": 0.00619022837703467,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.005,
+                "prob_delta_gt_zero": 0.995
+              }
+            }
+          },
+          "dice_minus_control": {
+            "average_precision": {
+              "observed_delta": 0.00032695195194354376,
+              "bootstrap_delta": {
+                "mean": 0.00033798021774420937,
+                "ci95_low": -0.00013711674426146597,
+                "ci95_high": 0.0008312011282268271,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.101,
+                "prob_delta_gt_zero": 0.899
+              }
+            },
+            "best_f0_5": {
+              "observed_delta": 5.944306144778366e-05,
+              "bootstrap_delta": {
+                "mean": -2.1760913217759637e-05,
+                "ci95_low": -0.0004214900406034949,
+                "ci95_high": 0.0004161567755279136,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.54,
+                "prob_delta_gt_zero": 0.46
+              }
+            },
+            "f0_5_at_0_5": {
+              "observed_delta": -0.0027053434063167847,
+              "bootstrap_delta": {
+                "mean": -0.0026619170032171472,
+                "ci95_low": -0.004840144161534006,
+                "ci95_high": -0.0005223094861692882,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.992,
+                "prob_delta_gt_zero": 0.008
+              }
+            }
+          }
+        }
+      },
+      "42": {
+        "observed": {
+          "base": {
+            "average_precision": 0.4771766408284682,
+            "best_f0_5": 0.5010840676194535,
+            "best_f0_5_threshold": 0.5199476480484009,
+            "f0_5_at_0_5": 0.49814305261100333
+          },
+          "control": {
+            "average_precision": 0.4846288321376072,
+            "best_f0_5": 0.5034674267220411,
+            "best_f0_5_threshold": 0.5145251154899597,
+            "f0_5_at_0_5": 0.5016606462084753
+          },
+          "dice": {
+            "average_precision": 0.4849756356371636,
+            "best_f0_5": 0.503732692801752,
+            "best_f0_5_threshold": 0.5276227593421936,
+            "f0_5_at_0_5": 0.5014267168378946
+          }
+        },
+        "contrasts": {
+          "control_minus_base": {
+            "average_precision": {
+              "observed_delta": 0.007452191309138989,
+              "bootstrap_delta": {
+                "mean": 0.007596297652096711,
+                "ci95_low": 2.0673062361721564e-05,
+                "ci95_high": 0.015051513170850645,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.024,
+                "prob_delta_gt_zero": 0.976
+              }
+            },
+            "best_f0_5": {
+              "observed_delta": 0.00238335910258769,
+              "bootstrap_delta": {
+                "mean": 0.0025315848239866696,
+                "ci95_low": -0.0021500651212558314,
+                "ci95_high": 0.0073782929472060044,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.153,
+                "prob_delta_gt_zero": 0.847
+              }
+            },
+            "f0_5_at_0_5": {
+              "observed_delta": 0.0035175935974719463,
+              "bootstrap_delta": {
+                "mean": 0.0035251481412239853,
+                "ci95_low": -0.0007700439553317437,
+                "ci95_high": 0.007628750895932818,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.056,
+                "prob_delta_gt_zero": 0.944
+              }
+            }
+          },
+          "dice_minus_base": {
+            "average_precision": {
+              "observed_delta": 0.007798994808695392,
+              "bootstrap_delta": {
+                "mean": 0.007949800980001044,
+                "ci95_low": -0.00011658968077096765,
+                "ci95_high": 0.015775368153406,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.026,
+                "prob_delta_gt_zero": 0.974
+              }
+            },
+            "best_f0_5": {
+              "observed_delta": 0.0026486251822985807,
+              "bootstrap_delta": {
+                "mean": 0.002712787925187089,
+                "ci95_low": -0.0021321601289707504,
+                "ci95_high": 0.0078720722912986,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.142,
+                "prob_delta_gt_zero": 0.858
+              }
+            },
+            "f0_5_at_0_5": {
+              "observed_delta": 0.003283664226891303,
+              "bootstrap_delta": {
+                "mean": 0.00332700519560906,
+                "ci95_low": -0.00047061193057471306,
+                "ci95_high": 0.007009004096582802,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.048,
+                "prob_delta_gt_zero": 0.952
+              }
+            }
+          },
+          "dice_minus_control": {
+            "average_precision": {
+              "observed_delta": 0.0003468034995564029,
+              "bootstrap_delta": {
+                "mean": 0.00035350332790433223,
+                "ci95_low": -0.00044429898579766424,
+                "ci95_high": 0.0011255506845224306,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.202,
+                "prob_delta_gt_zero": 0.798
+              }
+            },
+            "best_f0_5": {
+              "observed_delta": 0.0002652660797108908,
+              "bootstrap_delta": {
+                "mean": 0.00018120310120041977,
+                "ci95_low": -0.0003786580300374043,
+                "ci95_high": 0.0008116932794286879,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.284,
+                "prob_delta_gt_zero": 0.716
+              }
+            },
+            "f0_5_at_0_5": {
+              "observed_delta": -0.00023392937058064334,
+              "bootstrap_delta": {
+                "mean": -0.00019814294561492518,
+                "ci95_low": -0.00185593912536932,
+                "ci95_high": 0.001569412540648475,
+                "finite_draws": 1000,
+                "n_draws": 1000,
+                "prob_delta_le_zero": 0.578,
+                "prob_delta_gt_zero": 0.422
+              }
+            }
+          }
+        }
+      }
+    },
+    "verdict": "not_adopted",
+    "reason": "Dice-vs-control ΔAP +0.00034/+0.00035 (seeds 27/42), CIs include zero; seed 27 F0.5@0.5 lower −0.00266 [−0.00484; −0.00052]; control-vs-base ΔAP +0.00097 [−0.00687; +0.00793] (seed 27) and +0.00745 [+0.00002; +0.01505] (seed 42), best F0.5 CIs include zero on both and F0.5@0.5 is positive only on seed 27 (+0.00604 [+0.00166; +0.01045]) while seed 42 includes zero (+0.00353 [−0.00077; +0.00763]). No loss change and no fine-tuned weights adopted."
+  },
+  "decisions": [
+    {
+      "item": "mirror TTA x (average)",
+      "status": "rejected",
+      "reason": "Ensemble intervals include zero; seed 42 AP lower; only seed 13 F0.5@0.5 positive; extra pass."
+    },
+    {
+      "item": "label smoothing 0.1",
+      "status": "rejected",
+      "reason": "No gain over matched control (AP slightly lower); shared fine-tune gain confound."
+    },
+    {
+      "item": "0.5 BCE + 0.5 soft Dice",
+      "status": "rejected",
+      "reason": "+0.0003-0.0005 AP over control across seeds 13/27/42; F0.5@0.5 gain negligible or negative; CIs include zero or lower; not adopted."
+    },
+    {
+      "item": "larger context view_side=128",
+      "status": "rejected",
+      "reason": "AP lower; all intervals include zero; 2.37x view compute; single seed."
+    },
+    {
+      "item": "short fine-tune control (side observation)",
+      "status": "not_adopted",
+      "reason": "AP gain vs seed 13 +0.01323 significant, but multi-seed follow-up (27/42) AP +0.00097/+0.00745 is inconsistent; best F0.5 intervals include zero on all seeds and fixed-threshold F0.5@0.5 is positive only on seed 27 (+0.00604 [+0.00166; +0.01045]); not adopted."
+    }
+  ],
+  "limits": [
+    "Internal PHerc1667 validation only; not a holdout and not cross-scroll.",
+    "TTA mirror test covers x-axis mirror with probability averaging on all 3 seeds; other axes/rotations were not tested.",
+    "Context test covers inference-only view_side=128 on seed 13 only; seeds 27/42 were not run because seed 13 did not improve.",
+    "Loss tests are 100-update short fine-tunes on the frozen seed-only train split (5,081 rows / 776,978 points); loss variants were first tested on seed 13 and the control/Dice pair was repeated on seeds 27 and 42 (label smoothing was not repeated on 27/42). Short schedule and three seeds only; they do not exclude larger effects from longer training.",
+    "Fine-tuned models are not included in the package weights and no new weights are claimed; all fine-tune metrics are local experimental results.",
+    "best_f0_5 selects its threshold in-sample and is optimistic; F0.5@0.5 is the fixed-threshold metric.",
+    "No raw scans, labels, coordinates, per-point scores, caches or checkpoints are included in this JSON; no readable-text claim."
+  ],
+  "governance": {
+    "pherc0139_evaluated": false,
+    "holdout_evaluated": false,
+    "paris4_included": false,
+    "r4_0_modified": false,
+    "r4_1_modified": false,
+    "raw_scans_redistributed": false,
+    "labels_redistributed": false,
+    "per_point_scores_redistributed": false,
+    "local_artifacts_outside_package": true
+  },
+  "local_artifacts": {
+    "directory": "data/cycle4/exp_20261216 (outside package; not redistributed)",
+    "scripts": [
+      "exp_score.py",
+      "exp_finetune.py",
+      "analyze_exp.py",
+      "analyze_ft_multi.py"
+    ],
+    "analysis_tags": [
+      "flip_x",
+      "flip_x_avg",
+      "view128",
+      "ft_all",
+      "ft_contrasts",
+      "ft27_42"
+    ]
+  }
+}

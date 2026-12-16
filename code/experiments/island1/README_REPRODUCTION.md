@@ -94,6 +94,55 @@ PYTHONPATH="../../vendor:$PYTHONPATH" python tests_r4_1_compact.py
 These tests use synthetic data and temporary files; passing them is not evidence
 of real-data performance. Real R4.0 metrics are in `../../../results/`.
 
+## Post-v1.0.0 follow-up: 3-seed ensemble (published in v1.0.1)
+
+After the public v1.0.0 release (results published in v1.0.1), `repro/eval_ensemble_validation.py` scores the
+three exported teacher weights on all 1,891 validation tiles and analyzes the
+mean-probability ensemble with the same frozen labels and paired spatial block
+bootstrap (1,000 draws, seed 13). It enforces the same PHerc1667-only safeguards,
+refuses PHerc0139/holdout/Paris4 paths, and verifies exact split/labels and
+weight SHA-256 hashes. Scoring needs the public PHerc1667 volume and governed
+frozen split/labels in the layout described above; score caches stay outside the
+package (`*.npz` is forbidden in the release). CPU analysis needs the cached
+`.npz` score files plus the governed frozen split/labels (read-only via
+`split_guard`) for hash verification and the aggregate category diagnostic; no
+volume or GPU is needed for analysis.
+
+```bash
+# GPU scoring (run from code/experiments/island1; keep caches outside the package)
+PYTHONPATH="../../vendor:.:$PYTHONPATH" python ../../../repro/eval_ensemble_validation.py \
+  --score --device cuda --batch-size 8 --weights-dir ../../../weights \
+  --scores-dir <local>/ensemble_eval/val_scores --cache-dir <local>/ensemble_eval/cache_val
+
+# CPU analysis -> aggregate JSON (reproduces results/r4_0_ensemble_validation.json)
+PYTHONPATH="../../vendor:.:$PYTHONPATH" python ../../../repro/eval_ensemble_validation.py \
+  --scores-dir <local>/ensemble_eval/val_scores \
+  --out-json ../../../results/r4_0_ensemble_validation.json
+```
+
+Result: ensemble AP 0.4777 [0.4081; 0.5397], best F0.5 0.5015, F0.5@0.5 0.4971,
+incremental over the single-seed mean (AP 0.4728 ± 0.0146) but below the best
+single seed 27 (AP 0.4846, best F0.5 0.5108, F0.5@0.5 0.4991); no ensemble gain
+is claimed. Category diagnostics show weak ink/negative separation (see
+`LIMITATIONS_AND_NEGATIVES.md`, LIM-13 to LIM-17). Post-v1.0.0 cheap improvement
+tests (mirror TTA, view_side=128, label smoothing, Dice+BCE, plus seeds 27/42
+fine-tune follow-up) were negative or negligible; aggregate-only results are in
+`../../../results/r4_0_cheap_improvement_tests.json` (`LIM-16`). A post-v1.0.0 surface
+3D→2D depth-aggregated variant trained on dense R4.0 pseudo-labels was clearly
+negative and rejected; aggregate-only results are in
+`../../../results/r4_0_surface3d2d_variant.json` (`LIM-17`). Their experimental
+scripts, caches, dense maps and checkpoints stay outside the package.
+
+The ensemble script uses its own cache schema
+(`r4-ensemble-val-score-cache-v1`), distinct from the shared
+`r4-val-score-cache-v1` paired-bootstrap schema. Regression tests for the
+documented CLI flags (`--weights-dir`), output-path guards, cache schema and
+metric helpers are in `repro/test_eval_ensemble_validation.py` (requires NumPy):
+
+```bash
+python repro/test_eval_ensemble_validation.py
+```
+
 ## Release package scripts
 
 The public package adds, outside this source snapshot:
@@ -106,5 +155,10 @@ The public package adds, outside this source snapshot:
 - `repro/build_figures.py` — aggregate-only SVG generator from public JSON.
 - `repro/seal_manifest.py` — `MANIFEST.json` + `CHECKSUMS.sha256`.
 - `repro/verify_release.py` — offline stdlib-only package verifier.
+- `repro/eval_ensemble_validation.py` — post-v1.0.0 3-seed mean-probability
+  ensemble scoring/analysis (PHerc1667 internal validation; no TTA; published in
+  v1.0.1).
+- `repro/qualitative_example.py` — post-v1.0.0 single-tile aggregate
+  qualitative example (published in v1.0.1).
 
 No PHerc0139 holdout evaluation is included, and none was run.

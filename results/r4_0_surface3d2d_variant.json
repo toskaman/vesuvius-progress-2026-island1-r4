@@ -1,0 +1,462 @@
+{
+  "schema": "r4-0-surface3d2d-variant-v1",
+  "status": "SURFACE3D2D_VARIANT_TESTED",
+  "generated_at_utc": "2026-12-16T19:30:40Z",
+  "public_release_reference": {
+    "release_tag": "v1.0.1",
+    "weights_release_tag": "v1.0.0",
+    "weights_release_commit": "b86fd26e03bcc9cf22ac8c5e275d7d0a0485e10c",
+    "public_weights_unchanged": true,
+    "published_in_release": true,
+    "local_only": false,
+    "not_in_public_release_until_pushed": false
+  },
+  "summary": {
+    "kept": [],
+    "rejected": [
+      "surface 3D->2D depth-aggregated map with dense teacher pseudo-labels and 2D U-Net"
+    ],
+    "headline": "A surface 3D->2D depth-aggregated variant trained on dense R4.0 teacher pseudo-labels was tested on the frozen PHerc1667 validation points with paired spatial block bootstrap. It scored clearly below R4.0 and was rejected; public R4.0 weights (unchanged from v1.0.0) and headline metrics stay unchanged."
+  },
+  "validation": {
+    "partition": "validation",
+    "scroll": "PHerc1667",
+    "seed_only": true,
+    "tiles": 1891,
+    "points": 158385,
+    "positive_points": 63249,
+    "negative_points": 95136,
+    "patch_side_vox": 128,
+    "patch_side_mm": 0.307072,
+    "spacing_um": 2.399,
+    "all_predictions_finite": true
+  },
+  "baseline": {
+    "model": "R4.0 public seed-only teacher weights; 3-seed mean probability ensemble",
+    "weights_sha256": {
+      "13": "562e52b0857ccdcc7b3adc5ad24d1afbce1dcb46eb537633aa8be00e00579873",
+      "27": "574671c3e7fcb780c994858220e4e5f3d622797db3b0bd3920b8da6990794451",
+      "42": "899982a761075c0b9f45b044bb0281d9d4555527b6df69e33ec49e324af5fc50"
+    },
+    "observed": {
+      "average_precision": 0.47765633712630495,
+      "best_f0_5": 0.5014817500906555,
+      "best_f0_5_threshold": 0.5289691587289175,
+      "f0_5_at_0_5": 0.49706285346259166
+    },
+    "observed_seed27": {
+      "average_precision": 0.4846265234533844,
+      "best_f0_5": 0.5107827943329138,
+      "best_f0_5_threshold": 0.5353957414627075,
+      "f0_5_at_0_5": 0.49909138996839875
+    }
+  },
+  "bootstrap": {
+    "method": "paired spatial block bootstrap; same resampled blocks for baseline and variant",
+    "draws": 1000,
+    "seed": 13,
+    "block_side_vox": 1043,
+    "block_side_mm": 2.502157,
+    "n_blocks": 229,
+    "validation_points": 158385,
+    "validation_positives": 63249,
+    "validation_negatives": 95136
+  },
+  "variant": {
+    "kind": "surface_3d_to_2d_depth_aggregation_dense_pseudolabels",
+    "description": "Each 128^3 PHerc1667 CT tile is projected onto a local tangent-plane 2D grid using the papyrus surface normal from the smoothed CT structure tensor. Along each normal depth ray, the surface depth is detected as the maximum of the depth-smoothed CT; CT is aggregated in a +/-3-voxel slab around that surface into 7 2D channels. Dense pseudo-label targets for training tiles are the 3-seed public R4.0 teacher probabilities averaged over a +/-2-voxel depth slab on the same grid. A small 2D U-Net is trained from scratch on train seed-only tiles to regress these dense targets.",
+    "projection": {
+      "tile_side_vox": 128,
+      "frame": "local tangent plane from CT structure tensor (normal = top eigenvector; u,v = in-plane basis)",
+      "grid": 80,
+      "grid_shape": [
+        80,
+        80
+      ],
+      "grid_spacing_vox": 3.0,
+      "grid_spacing_um": 7.197,
+      "depth_samples": 97,
+      "depth_step_vox": 1.0,
+      "surface_detection": "argmax of 3-sample depth-smoothed CT along the normal ray; fallback to centre depth when no papyrus signal (max raw <= 0.25 or smoothed max <= 0.20)",
+      "depth_aggregation_slab_vox": [
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3
+      ],
+      "channels": [
+        "surface_ct",
+        "mean_slab",
+        "std_slab",
+        "max_slab",
+        "min_slab",
+        "depth_rel",
+        "found"
+      ],
+      "point_projection": "project validation (z,y,x) point to tangent (u,v), bilinear sample the 2D probability map, clip to grid [0,79]"
+    },
+    "teacher_pseudo_labels": {
+      "teacher": "R4.0 public 3-seed mean dense probability (seeds 13, 27, 42)",
+      "dense_inference": "infer_bbox local 128^3 bbox, output_stride=1, step=48, batch_size=8, spacing_um=2.399, autocast",
+      "target": "mean teacher probability over +/-2 voxels along depth around detected surface",
+      "target_prevalence_gt_0_5_on_train_maps": 0.27547998046875,
+      "teacher_used_only_on_train_tiles": true,
+      "validation_teacher_used_for_inference": false
+    },
+    "training": {
+      "source_split": "frozen PHerc1667 train seed-only split (train_r4.0.parquet)",
+      "train_rows": 5081,
+      "train_points": 776978,
+      "safe_train_tiles": 8633,
+      "mixed_safe_tiles": 126,
+      "selected_tiles": 320,
+      "selection_rule": "all safe mixed tiles + top-ink safe tiles + top-negative safe tiles; no validation tile or 26-neighbour tile used",
+      "selected_tile_keys_included_in_package": false,
+      "train_data": {
+        "tiles": 320,
+        "grid": 80,
+        "x_shape": [
+          320,
+          7,
+          80,
+          80
+        ],
+        "x_dtype": "float16",
+        "y_dtype": "float16",
+        "mean_surface_found_fraction": 0.36205078125,
+        "tiles_with_surface": 319,
+        "train_x_sha256": "70ee1edbbfe48ca3a2512bc0d72ac2615fd568a68c69b6649609f09e396acf12",
+        "train_y_sha256": "5292436a7434b1cf1cb8526d43070bda51b888f91a341c4a5861af261ec5cfe0"
+      },
+      "model": "small 2D U-Net: 7 input channels, base 24, GroupNorm(4)+SiLU, 2 conv blocks per level, 3 down/up levels, 1 output logit",
+      "parameter_count_per_model": 880297,
+      "optimizer": "AdamW lr 1e-3, weight_decay 1e-4, cosine schedule to 5e-5; 80 epochs; batch 8; BCEWithLogits against soft dense target",
+      "augmentation": "random horizontal/vertical flip, random 90-degree rotation, random x roll +/-3 voxels after epoch 5",
+      "models": {
+        "13": {
+          "train_seed": 13,
+          "epochs": 80,
+          "final_loss": 0.2585398148745298,
+          "elapsed_seconds": 39.0,
+          "parameter_count": 880297,
+          "model_sha256": "0126c2489e5dec5d40f78ab9df5f44ba656b5bcb9fdf9da79ed74a75913661b1"
+        },
+        "27": {
+          "train_seed": 27,
+          "epochs": 80,
+          "final_loss": 0.25863065496087073,
+          "elapsed_seconds": 40.5,
+          "parameter_count": 880297,
+          "model_sha256": "0fda57588a9568acdd0f28bbacdb56fd8aa826c211acb23974364c56769bd82e"
+        },
+        "42": {
+          "train_seed": 42,
+          "epochs": 80,
+          "final_loss": 0.2586523987352848,
+          "elapsed_seconds": 39.4,
+          "parameter_count": 880297,
+          "model_sha256": "7536f80837286f8c43ce61e1a3cb9b0c02ee447aca0e541aa8822c3be56d239b"
+        }
+      },
+      "ensemble": "arithmetic mean of the three 2D U-Net probability maps (seeds 13, 27, 42)",
+      "validation_labels_used_in_training_or_selection": false
+    },
+    "validation_inference": {
+      "tiles": 1891,
+      "points": 158385,
+      "ct_projection_only": true,
+      "out_of_grid_points": 0,
+      "out_of_grid_fraction": 0.0,
+      "tiles_with_surface": 1862,
+      "mean_surface_found_fraction": 0.34482499957084656,
+      "prob_maps_saved_only_outside_package": true
+    },
+    "no_skill_diagnostic": {
+      "validation_prevalence": 0.39933705843356376,
+      "all_positive_f0_5_at_0_5": 0.4538604943533839,
+      "ensemble_ap_minus_prevalence": -0.0009517033003563768,
+      "ensemble_f0_5_at_0_5_minus_all_positive": -0.0003267345534367916,
+      "note": "The surface ensemble AP equals validation prevalence and F0.5@0.5 equals the all-positive conditioned F0.5 baseline: on the frozen validation points the variant is near no-skill, not merely below R4.0."
+    },
+    "observed": {
+      "r4_0_seed13": {
+        "average_precision": 0.45648095718840237,
+        "best_f0_5": 0.48237624526804174,
+        "best_f0_5_threshold": 0.5171326994895935,
+        "f0_5_at_0_5": 0.481760285565632
+      },
+      "r4_0_seed27": {
+        "average_precision": 0.4846265234533844,
+        "best_f0_5": 0.5107827943329138,
+        "best_f0_5_threshold": 0.5353957414627075,
+        "f0_5_at_0_5": 0.49909138996839875
+      },
+      "r4_0_seed42": {
+        "average_precision": 0.4771766408284682,
+        "best_f0_5": 0.5010840676194535,
+        "best_f0_5_threshold": 0.5199476480484009,
+        "f0_5_at_0_5": 0.49814305261100333
+      },
+      "r4_0_ensemble": {
+        "average_precision": 0.47765633712630495,
+        "best_f0_5": 0.5014817500906555,
+        "best_f0_5_threshold": 0.5289691587289175,
+        "f0_5_at_0_5": 0.49706285346259166
+      },
+      "surface2d_s13": {
+        "average_precision": 0.39884394829813896,
+        "best_f0_5": 0.45778243771212185,
+        "best_f0_5_threshold": 0.4692324697971344,
+        "f0_5_at_0_5": 0.45430382618121246
+      },
+      "surface2d_s27": {
+        "average_precision": 0.3987072485478381,
+        "best_f0_5": 0.4579764475130693,
+        "best_f0_5_threshold": 0.455738365650177,
+        "f0_5_at_0_5": 0.45321159302438635
+      },
+      "surface2d_s42": {
+        "average_precision": 0.3979602481055714,
+        "best_f0_5": 0.458001652895194,
+        "best_f0_5_threshold": 0.46110594272613525,
+        "f0_5_at_0_5": 0.45361382032937914
+      },
+      "surface2d_ensemble": {
+        "average_precision": 0.3983853551332074,
+        "best_f0_5": 0.4580381344126112,
+        "best_f0_5_threshold": 0.4695586562156677,
+        "f0_5_at_0_5": 0.4535337597999471
+      }
+    },
+    "paired_bootstrap_deltas": {
+      "surface2d_ensemble_minus_r4_0_ensemble": {
+        "observed_delta": {
+          "average_precision": -0.07927098199309757,
+          "best_f0_5": -0.043443615678044334,
+          "f0_5_at_0_5": -0.04352909366264457
+        },
+        "bootstrap_delta": {
+          "average_precision": {
+            "mean": -0.07957409697134804,
+            "ci95_low": -0.11612950536940769,
+            "ci95_high": -0.046135513418985266,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          },
+          "best_f0_5": {
+            "mean": -0.04359048929888925,
+            "ci95_low": -0.06918955371830754,
+            "ci95_high": -0.019806823545263887,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          },
+          "f0_5_at_0_5": {
+            "mean": -0.04371128758736556,
+            "ci95_low": -0.06543420965294863,
+            "ci95_high": -0.0234080726105477,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          }
+        }
+      },
+      "surface2d_s13_minus_r4_0_ensemble": {
+        "observed_delta": {
+          "average_precision": -0.07881238882816599,
+          "best_f0_5": -0.043699312378533695,
+          "f0_5_at_0_5": -0.0427590272813792
+        },
+        "bootstrap_delta": {
+          "average_precision": {
+            "mean": -0.07920179928413569,
+            "ci95_low": -0.11577982917033175,
+            "ci95_high": -0.0454922568926431,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          },
+          "best_f0_5": {
+            "mean": -0.04373797574927622,
+            "ci95_low": -0.0694815005809876,
+            "ci95_high": -0.019909051097823652,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          },
+          "f0_5_at_0_5": {
+            "mean": -0.04295286222563895,
+            "ci95_low": -0.06443055724139007,
+            "ci95_high": -0.022397331893270825,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          }
+        }
+      },
+      "surface2d_s27_minus_r4_0_ensemble": {
+        "observed_delta": {
+          "average_precision": -0.07894908857846683,
+          "best_f0_5": -0.043505302577586225,
+          "f0_5_at_0_5": -0.04385126043820531
+        },
+        "bootstrap_delta": {
+          "average_precision": {
+            "mean": -0.07926437457147391,
+            "ci95_low": -0.11515204236933194,
+            "ci95_high": -0.04634257953613371,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          },
+          "best_f0_5": {
+            "mean": -0.04369449304607031,
+            "ci95_low": -0.06944020729722401,
+            "ci95_high": -0.019673010217609765,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          },
+          "f0_5_at_0_5": {
+            "mean": -0.044030740448094415,
+            "ci95_low": -0.06545582645725175,
+            "ci95_high": -0.024201934946854166,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          }
+        }
+      },
+      "surface2d_s42_minus_r4_0_ensemble": {
+        "observed_delta": {
+          "average_precision": -0.07969608902073355,
+          "best_f0_5": -0.04348009719546153,
+          "f0_5_at_0_5": -0.04344903313321252
+        },
+        "bootstrap_delta": {
+          "average_precision": {
+            "mean": -0.07995653309055878,
+            "ci95_low": -0.11708051125035193,
+            "ci95_high": -0.046236082649801155,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          },
+          "best_f0_5": {
+            "mean": -0.04364512556751214,
+            "ci95_low": -0.06961915959830799,
+            "ci95_high": -0.01965447997259769,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          },
+          "f0_5_at_0_5": {
+            "mean": -0.04363445348707467,
+            "ci95_low": -0.06503322718655767,
+            "ci95_high": -0.023483755171256133,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          }
+        }
+      },
+      "surface2d_ensemble_minus_r4_0_seed27": {
+        "observed_delta": {
+          "average_precision": -0.08624116832017703,
+          "best_f0_5": -0.05274465992030264,
+          "f0_5_at_0_5": -0.04555763016845166
+        },
+        "bootstrap_delta": {
+          "average_precision": {
+            "mean": -0.08627798538313948,
+            "ci95_low": -0.1258676185005557,
+            "ci95_high": -0.05054812247487729,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          },
+          "best_f0_5": {
+            "mean": -0.05261767986395353,
+            "ci95_low": -0.07727733489564663,
+            "ci95_high": -0.029002948616692188,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          },
+          "f0_5_at_0_5": {
+            "mean": -0.045695543463236385,
+            "ci95_low": -0.06283078264948906,
+            "ci95_high": -0.028062899464185966,
+            "finite_draws": 1000,
+            "n_draws": 1000,
+            "prob_delta_le_zero": 1.0,
+            "prob_delta_gt_zero": 0.0
+          }
+        }
+      }
+    },
+    "verdict": "rejected",
+    "reason": "Surface 3D->2D ensemble AP 0.3984 vs R4.0 3-seed ensemble 0.4777: paired delta AP -0.07957 [-0.11613; -0.04614], best F0.5 -0.04359 [-0.06919; -0.01981], F0.5@0.5 -0.04371 [-0.06543; -0.02341]. All single seeds 13/27/42 are also below R4.0 (AP 0.3988/0.3987/0.3980); versus best R4.0 single seed 27 the ensemble AP 0.3984 vs 0.4846. The ensemble AP (0.3984) is at the validation prevalence (0.3993) and its F0.5@0.5 (0.4535) is at the all-positive baseline (0.4539): near no-skill on these labeled points. Rejected: clear negative result on the frozen PHerc1667 validation points; no weights or headline metrics changed."
+  },
+  "decisions": [
+    {
+      "item": "surface 3D->2D depth aggregation + dense R4.0 pseudo-labels + small 2D U-Net",
+      "status": "rejected",
+      "reason": "Ensemble AP delta -0.07957 [-0.11613; -0.04614], best F0.5 delta -0.04359 [-0.06919; -0.01981], F0.5@0.5 delta -0.04371 [-0.06543; -0.02341]; all single seeds also worse than R4.0; not a gain and not adopted."
+    }
+  ],
+  "limits": [
+    "Internal PHerc1667 validation only; not a holdout and not cross-scroll.",
+    "The variant is a small 2D U-Net trained from scratch on 320 safe train seed-only tiles with dense targets projected from the public R4.0 teacher; different architectures, more tiles, or auxiliary sparse train-point labels were not tested.",
+    "The 80x80 tangent grid (3-voxel spacing), local tangent-plane normal and surface-depth detection are fixed a priori; point-level projection and bilinear sampling can lose fine local signal.",
+    "best_f0_5 selects its threshold in-sample and is optimistic; F0.5@0.5 is the fixed-threshold metric.",
+    "Dense pseudo-label maps are derived from the public R4.0 3-seed teacher; this is a distillation-style follow-up, not an independent ground-truth surface segmentation benchmark.",
+    "No raw scans, labels, coordinates, per-point scores, caches, dense maps or 2D checkpoints are included in this JSON or package; no readable-text claim."
+  ],
+  "governance": {
+    "pherc0139_evaluated": false,
+    "holdout_evaluated": false,
+    "paris4_included": false,
+    "r4_0_modified": false,
+    "r4_1_modified": false,
+    "raw_scans_redistributed": false,
+    "labels_redistributed": false,
+    "per_point_scores_redistributed": false,
+    "local_artifacts_outside_package": true
+  },
+  "local_artifacts": {
+    "directory": "data/cycle4/exp_20261216 (outside package; not redistributed)",
+    "scripts": [
+      "surface2d_lib.py",
+      "exp_surface2d_data.py",
+      "train_surface2d.py",
+      "eval_surface2d.py",
+      "analyze_surface2d.py",
+      "build_surface_results_json.py"
+    ],
+    "models": [
+      "models/surface2d_s13.pt",
+      "models/surface2d_s27.pt",
+      "models/surface2d_s42.pt"
+    ],
+    "data_and_scores": "surface2d_train_*.npy/json, surface2d_val_*.npy/json, scores/surface2d_*.npz/npy (outside package)"
+  }
+}

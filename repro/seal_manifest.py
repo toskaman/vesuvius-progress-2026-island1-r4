@@ -59,7 +59,11 @@ def main() -> int:
         "status": "R4_0_PUBLIC_RELEASE_READY",
         "package": "vesuvius-progress-2026-island1-r4",
         "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "publication_status": "published on GitHub (toskaman/vesuvius-progress-2026-island1-r4, release v1.0.0); prize form not submitted",
+        "publication_status": "published on GitHub (toskaman/vesuvius-progress-2026-island1-r4, release v1.0.1 with post-v1.0.0 additions; R4.0 weights unchanged from v1.0.0); prize form not submitted",
+        "public_release_commit": "b86fd26e03bcc9cf22ac8c5e275d7d0a0485e10c",
+        "public_release_tag": "v1.0.1",
+        "weights_release_tag": "v1.0.0",
+        "local_working_tree_status": "post-v1.0.0 additions published in release v1.0.1 (qualitative example, 3-seed ensemble evaluation, negative cheap-improvement tests and a negative surface 3D->2D variant test; nothing adopted); R4.0 weights unchanged from v1.0.0 (b86fd26)",
         "environment": {
             "python": platform.python_version(),
             "platform": platform.platform(),

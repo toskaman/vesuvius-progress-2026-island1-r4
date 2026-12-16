@@ -1,7 +1,8 @@
 # Technical report — Island 1 R4.0: direct 3D ink detection baseline
 
-**Package:** `vesuvius-progress-2026-island1-r4`, public release on GitHub
-(release v1.0.0, 2026-12-16) prepared for the December 2026 Progress Prizes.
+**Package:** `vesuvius-progress-2026-island1-r4`, public releases on GitHub
+(v1.0.0 weights and v1.0.1 post-v1.0.0 additions with identical weights,
+2026-12-16) prepared for the December 2026 Progress Prizes.
 Not yet submitted to the official prize form. **R4.1 is not reported here.**
 
 ## 1. Problem and scope
@@ -9,8 +10,9 @@ Not yet submitted to the official prize form. **R4.1 is not reported here.**
 The task is to assign an ink probability to labeled 3D voxels directly from a
 small CT cube, without a surface segmentation or rendered 2D image at inference.
 The model input view is 96³ voxels at 2.399 µm spacing (0.230 mm); evaluation
-tiles are 128³ voxels (0.307 mm), well inside the 2.5 mm cube limit. The task is
-**not** OCR or legibility: the metrics score ink labels at sparse 3D points.
+tiles are 128³ voxels (0.307 mm), far inside the 2.5 mm maximum crop of the
+separate 3D Ink Detection Prize. The task is **not** OCR or legibility: the
+metrics score ink labels at sparse 3D points.
 
 All experiments use PHerc1667 only. The frozen split places `PHerc0139` in a
 separate holdout partition which was **never evaluated or opened**; the holdout
@@ -76,8 +78,10 @@ teacher state dicts; the seed-13 forward output on a deterministic synthetic
   (2.502 mm, ≥ 2.5 mm), 229 blocks, 1,000 draws, seed 13. The intervals are
   **per-seed marginal** 95 % intervals, not a paired between-model test and not
   a 95 % CI for the 3-seed mean.
-- Maximum allowed crop: 1,042 voxels = 2.499758 mm at 2.399 µm; the evaluated
-  patch 128 is far below this limit.
+- For comparison, the separate 3D Ink Detection Prize caps inference crops at
+  1,042 voxels = 2.499758 mm at 2.399 µm; the evaluated patch 128 is far below
+  this limit. This limit belongs to that separate prize, not to the Progress
+  Prizes described here.
 
 ## 5. Results
 
@@ -112,7 +116,151 @@ selection and has only 32 tiles. It is **not comparable** to the primary
 all-1,891-tile result and is **not holdout**. It must not be quoted as the model's
 general validation score.
 
-### 5.3 R4.1 pre-registered follow-up
+### 5.3 Single-tile qualitative example (illustrative only; published in v1.0.1)
+
+`repro/qualitative_example.py` runs the exported seed-13 teacher on CPU for one
+deterministic mixed-label tile of PHerc1667 validation (median-size candidate
+with at least 30 points per class: 195 labeled points, 90 ink / 105 background;
+patch 128 vox = 0.307 mm). On this single tile: AP 0.9488, F0.5@0.5 0.8714, best
+F0.5 0.8953 at threshold 0.4532; mean predicted probability is 0.5311 for ink and
+0.1252 for background. `results/r4_0_qualitative_example.json` and
+`results/figures/qualitative_example.svg` contain aggregate counts, binned
+probabilities, class means and metrics only. No CT crop, labels, coordinates,
+per-point scores or prediction maps are published; the optional `--out-panel`
+SVG is local-only. The tile is selected by a deterministic rule, not by outcome;
+it is illustrative, not a performance estimate, not cross-scroll and not
+holdout.
+
+### 5.4 Post-v1.0.0 follow-up: 3-seed ensemble and category diagnostic (published in v1.0.1)
+
+After the public `v1.0.0` release, `repro/eval_ensemble_validation.py` scored the
+three exported teacher weights separately on the same 1,891 tiles / 158,385
+points and averaged their probabilities (no TTA). Single-seed re-scoring
+reproduces the published metrics within 4×10⁻⁵ (thresholds within 0.0016); the
+weights were already checked bitwise equal to their source checkpoints, so this
+small difference is GPU numerical variation. Bootstrap setting is unchanged
+(1,043-vox blocks, 229 blocks, 1,000 draws, seed 13), with paired bootstrap
+draws for ensemble-minus-seed deltas.
+
+| Model | AP | Best F0.5 | F0.5@0.5 | Best threshold |
+|---|---:|---:|---:|---:|
+| Seed 13 | 0.4565 | 0.4824 | 0.4818 | 0.5171 |
+| Seed 27 | 0.4846 | 0.5108 | 0.4991 | 0.5369 |
+| Seed 42 | 0.4772 | 0.5011 | 0.4981 | 0.5199 |
+| Single-seed mean ± sample std | 0.4728 ± 0.0146 | 0.4981 ± 0.0144 | 0.4930 ± 0.0097 | 0.5246 ± 0.0108 |
+| **3-seed ensemble** | **0.4777** [0.4081; 0.5397] | **0.5015** [0.4388; 0.5564] | **0.4971** [0.4332; 0.5552] | 0.5290 |
+
+The ensemble is above the single-seed mean and significantly above seed 13
+(paired ΔAP +0.0207 [0.0070; 0.0342]; Δbest F0.5 +0.0170 [0.0068; 0.0274]), but
+**below the best single seed 27** on AP (paired ΔAP −0.0067 [−0.0280; +0.0134],
+P(Δ≤0)=0.725) and best F0.5 (Δ −0.0090 [−0.0170; −0.0009]). **No ensemble gain
+is claimed.** Aggregate category means reveal weak separation of ink from
+papyrus negatives: ink 0.5295 (63,249 points), `no_ink` 0.4959 (86,781), `verso`
+0.5041 (1,712), `verso_fibre` 0.5151 (4,539), `air` 0.0478 (2,104); raw
+probabilities are not calibrated. JSON: `results/r4_0_ensemble_validation.json`;
+figure: `results/figures/ensemble_summary.svg`. This follow-up is published in
+release v1.0.1; the weights are unchanged from v1.0.0.
+
+### 5.5 Post-v1.0.0 negative follow-up: cheap improvement tests (published in v1.0.1)
+
+After the ensemble evaluation, four low-cost ideas were tested on the same frozen
+PHerc1667 validation (1,891 tiles / 158,385 points) with paired spatial block
+bootstrap (1,043-vox blocks, 229 blocks, 1,000 draws, seed 13) against the
+released weights. Scripts, caches and fine-tuned checkpoints stay outside the
+package; only aggregate results are in
+`results/r4_0_cheap_improvement_tests.json`. **No variant was adopted and no
+weight, headline metric or R4.1/R4.0 file was changed.**
+
+- **Mirror TTA along x (3 seeds, average of original and x-mirrored
+  probabilities):** ensemble ΔAP +0.00381 [−0.00642; +0.01319], Δbest F0.5
+  +0.00094 [−0.00350; +0.00604], ΔF0.5@0.5 +0.00091 [−0.00212; +0.00397];
+  seed 13/27/42 ΔAP +0.00758 / +0.00701 / −0.00208; only seed 13 F0.5@0.5 is
+  positive (+0.00517 [0.00108; +0.00851]). Rejected: gains are not consistent
+  across seeds and ensemble intervals include zero. A single mirrored pass alone
+  changes predictions (seed 13/27 AP up ~+0.008–0.010, seed 42 AP −0.0099;
+  ensemble best F0.5 −0.00035); the two-pass average is the relevant TTA score.
+- **Larger context `view_side` 128 vs 96 (seed 13 only, unchanged weights):**
+  AP 0.4533 vs 0.4565 (Δ −0.00319 [−0.01036; +0.00532]); best F0.5 0.4833 vs
+  0.4824 (Δ +0.00089 [−0.00408; +0.00485]); F0.5@0.5 0.4824 vs 0.4818
+  (Δ +0.00066 [−0.00338; +0.00460]); 2.37× view compute (815 s for 1,891
+  tiles). Rejected; not extended to seeds 27/42.
+- **Label smoothing and Dice+BCE in matched 100-update fine-tunes from public
+  seed 13** (batch 4, lr 1.5e-4, frozen seed-only train split 5,081 rows /
+  776,978 points, identical batches/augmentations verified):
+
+| Model (seed 13 fine-tune, 100 updates) | AP | Best F0.5 | F0.5@0.5 | ΔAP vs public seed 13 [95 % CI] |
+|---|---:|---:|---:|---:|
+| Public seed 13 (baseline) | 0.4565 | 0.4824 | 0.4818 | — |
+| Control (weighted BCE) | 0.4697 | 0.4875 | 0.4863 | +0.0132 [0.0024; 0.0238] |
+| Label smoothing 0.1 | 0.4695 | 0.4873 | 0.4861 | +0.0130 [0.0023; 0.0234] |
+| 0.5 BCE + 0.5 soft Dice | 0.4702 | 0.4881 | 0.4865 | +0.0137 [0.0027; 0.0247] |
+
+Against matched control: label smoothing ΔAP −0.00024 [−0.00041; −0.00005];
+Dice+BCE ΔAP +0.00052 [−0.00006; +0.00104], Δbest F0.5 +0.00054 [0.00000;
++0.00107], ΔF0.5@0.5 +0.00017 [−0.00273; +0.00311]. The AP gain vs the public
+seed is shared with the control fine-tune (single seed; F0.5 intervals include
+zero); the loss changes add negligible or no robust improvement. Rejected;
+single-seed short-schedule results cannot exclude larger effects from longer
+training. Loss values are not comparable between control BCE and Dice+BCE
+because the objectives differ.
+
+A matched follow-up repeated the control and Dice+BCE fine-tunes on base seeds
+27 and 42 (same 100-update schedule, same frozen train split, data seed 13).
+Dice-vs-control ΔAP is +0.00034 [−0.00014; +0.00083] on seed 27 and +0.00035
+[−0.00044; +0.00113] on seed 42; seed 27 F0.5@0.5 is lower (−0.00266 [−0.00484;
+−0.00052]) and seed 42 F0.5@0.5 is −0.00020 [−0.00186; +0.00157]. Control-vs-base
+ΔAP is +0.00097 [−0.00687; +0.00793] on seed 27 and +0.00745 [+0.00002;
++0.01505] on seed 42; best F0.5 intervals include zero on both, and
+fixed-threshold F0.5@0.5 is positive only on seed 27 (+0.00604 [+0.00166;
++0.01045]) while seed 42 includes zero (+0.00353 [−0.00077; +0.00763]). The
+fine-tune gain is inconsistent across seeds and the loss change is negligible;
+no fine-tuned weights or loss change are adopted.
+
+### 5.6 Post-v1.0.0 negative follow-up: surface 3D→2D depth-aggregated variant (published in v1.0.1)
+
+A surface 3D→2D variant was prepared and tested on the same frozen PHerc1667
+validation (1,891 tiles / 158,385 points) with paired spatial block bootstrap
+(1,043-vox blocks, 229 blocks, 1,000 draws, seed 13). Scripts, caches, dense
+maps and 2D checkpoints stay outside the package; only aggregate results are in
+`results/r4_0_surface3d2d_variant.json`. **The variant was rejected and no
+weight, headline metric or R4.1/R4.0 file was changed.**
+
+- **Projection and depth aggregation:** each 128³ CT tile is projected onto a
+  local tangent plane (normal from the smoothed CT structure tensor) on an
+  80×80 grid at 3-voxel spacing; 97 depth samples at 1-voxel step are taken
+  along the normal. The papyrus surface is detected as the maximum of the
+  depth-smoothed CT along each ray (fallback to centre depth when no papyrus
+  signal), and CT is aggregated in a ±3-voxel slab into 7 channels: surface CT,
+  slab mean/std/max/min, relative depth and found flag.
+- **Dense pseudo-labels:** for training tiles, the public R4.0 3-seed teacher
+  probabilities are computed densely on the same 128³ tile and averaged over
+  ±2 voxels around the detected surface on the same 2D grid. Validation
+  inference uses CT projection only (no teacher, no validation labels).
+- **Training:** 320 safe train seed-only tiles (126 mixed + 97 top-ink + 97
+  top-negative; no validation tile or 26-neighbour tile used) from the frozen
+  5,081-row / 776,978-point train split. Three small 2D U-Nets (880,297
+  parameters, base 24, 7 input channels, 80 epochs, batch 8, AdamW lr 1e-3
+  cosine, BCE on soft dense targets, flips/rotations/shift) were trained from
+  scratch with seeds 13/27/42; no validation labels were used for training or
+  model selection.
+- **Validation:** 1,862/1,891 tiles had a detected surface (mean found fraction
+  0.345); 0/158,385 points fell outside the grid. The 3-model surface ensemble
+  scored AP 0.3984, best F0.5 0.4580, F0.5@0.5 0.4535 versus R4.0 3-seed
+  ensemble 0.4777 / 0.5015 / 0.4971. Paired ΔAP −0.0796 [−0.1161; −0.0461],
+  Δbest F0.5 −0.0436 [−0.0692; −0.0198], ΔF0.5@0.5 −0.0437 [−0.0654; −0.0234].
+  Single seeds 13/27/42 AP are 0.3988 / 0.3987 / 0.3980; versus best R4.0 single
+  seed 27 the ensemble ΔAP is −0.0863 [−0.1259; −0.0506]. The ensemble AP
+  (0.3984) is at validation prevalence (63,249/158,385 = 0.3993) and F0.5@0.5
+  (0.4535) is at the all-positive baseline (≈0.4539): near no-skill on these
+  labeled points. Local diagnostics showed that the dense 2D maps fit teacher
+  targets on sampled tiles, consistent with point-level projection/sampling
+  losing ranking signal. Rejected: clearly
+  below R4.0 on every metric and seed. Limits: fixed grid/projection, 320
+  tiles, small 2D U-Net from scratch and dense teacher targets; other
+  architectures, more tiles or auxiliary sparse train-point labels were not
+  tested.
+
+### 5.7 R4.1 pre-registered follow-up
 
 The R4.1 protocol adds frozen grown PHerc1667 rows to training and pre-registers
 a paired spatial block-bootstrap comparison on the same validation points. At
@@ -141,16 +289,53 @@ Full data-dependent training/evaluation entry points and source layout are in
 coordinates and per-point predictions are not redistributed; users obtain public
 Vesuvius Challenge data separately under its terms. Because the split JSON and
 labels come from that governed data, the package ships their SHA-256 hashes and
-asserts them fail-closed.
+asserts them fail-closed. The single-tile qualitative example can be reproduced
+on CPU with `repro/qualitative_example.py` using the public PHerc1667 volume,
+the frozen split/labels hashes and the exported seed-13 teacher weights. The
+local 3-seed ensemble scoring needs the full data stack, the public PHerc1667
+volume and the governed frozen split/labels; CPU analysis needs the score caches
+plus the governed frozen split/labels (read-only via `split_guard`, for hash
+verification and the aggregate category diagnostic), with no volume or GPU:
+
+```bash
+# GPU scoring; caches stay outside the package
+python repro/eval_ensemble_validation.py --score --device cuda --batch-size 8 \
+  --weights-dir weights --scores-dir <local>/ensemble_eval/val_scores \
+  --cache-dir <local>/ensemble_eval/cache_val
+
+# CPU analysis -> results/r4_0_ensemble_validation.json
+python repro/eval_ensemble_validation.py \
+  --scores-dir <local>/ensemble_eval/val_scores \
+  --out-json results/r4_0_ensemble_validation.json
+```
+
+The cheap-improvement tests (`LIM-16`) and the surface 3D→2D variant (`LIM-17`)
+used experimental scripts and caches outside the package; only their
+aggregate-only JSON files are included. They require the public PHerc1667
+volume, the governed split/labels and GPU/CPU experiment scripts that are not
+part of the public release.
+
+See `code/experiments/island1/README_REPRODUCTION.md` for the governed split,
+labels and labels-volume layout; the script enforces the same hashes and
+PHerc1667-only guards.
 
 ## 7. Known limitations and negative results
 
 See `LIMITATIONS_AND_NEGATIVES.md`. Summary: internal validation only (one scroll,
 no holdout, no cross-scroll); sparse-point AP/F0.5 is not readable-text evidence;
 best F0.5 threshold is selected in-sample; top-ink sensitivity is inflated and
-not primary; R4.1 not reported; only three seeds; full retraining is not exercised
-by the offline checks; dataset terms restrict redistribution; no prize outcome is
-guaranteed or claimed.
+not primary; the single-tile qualitative example is illustrative only; the local
+3-seed ensemble is incremental over the single-seed mean but below the best
+single seed 27, so no ensemble gain is claimed; category means show weak ink vs
+papyrus-negative separation and no calibration claim; post-v1.0.0 cheap
+improvement tests of mirror TTA, label smoothing, Dice+BCE and larger view
+context were negative or negligible and nothing was adopted (`LIM-16`); the
+post-v1.0.0 surface 3D→2D depth-aggregated variant was clearly negative and
+rejected (`LIM-17`); the public `stos`
+checkpoint saw PHerc1667 validation labels, so no clean external baseline
+comparison is claimed; R4.1 not reported; only three seeds; full retraining is
+not exercised by the offline checks; dataset terms restrict redistribution; no
+prize outcome is guaranteed or claimed.
 
 ## 8. Licensing
 

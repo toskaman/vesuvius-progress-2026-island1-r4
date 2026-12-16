@@ -1,12 +1,21 @@
 # Vesuvius Progress Prizes — Island 1: R4.0 3D ink detector (seed-only baseline, 3 seeds)
 
 **Status of this package:** published on GitHub on 2026-12-16 as
-[`toskaman/vesuvius-progress-2026-island1-r4`](https://github.com/toskaman/vesuvius-progress-2026-island1-r4)
+[`toskaman/vesuvius-progress-2026-island1-r4`](https://github.com/toskaman/vesuvius-progress-2026-island1-r4),
 with the three weight files in
-[release v1.0.0](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.0),
+[release v1.0.1](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.1)
+(identical to the original [release v1.0.0](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.0) weights),
 for the December 2026 Vesuvius Challenge **Progress Prizes**. The official prize
 form has **not** been submitted yet; see `SUBMISSION_GUIDE.md`.
 The R4.1 (seed + grown) follow-up is **not complete and not reported here**.
+
+**Post-v1.0.0 additions in release v1.0.1:** the single-tile qualitative example,
+the 3-seed ensemble evaluation (+ one aggregate category diagnostic), aggregate-only
+results of negative cheap-improvement tests (mirror TTA, label smoothing,
+Dice+BCE, larger view context; nothing adopted, `LIM-16`), a negative surface
+3D→2D depth-aggregated variant test (`LIM-17`), and the submission dossier and
+documentation updates. The three R4.0 weights and their headline metrics are
+unchanged from v1.0.0.
 
 This package contributes an open, reproducible **3D ink detection baseline** that
 predicts ink directly inside small 3D CT crops, with **no surface segmentation at
@@ -25,7 +34,7 @@ checks, and explicit limits.
 | :--- | :--- |
 | Task | Ink probability at labeled 3D voxels directly from CT |
 | Input view | 96³ voxels (0.230 mm), one CT channel + papyrus valid mask |
-| Evaluation crop | 128 voxels = **0.307 mm** per side (limit: 2.5 mm = 1,042 vox) |
+| Evaluation crop | 128 voxels = **0.307 mm** per side (far below the separate 3D Ink Detection Prize cap of 2.5 mm = 1,042 vox) |
 | Model | 3D residual U-Net (`stos`), spacing-conditioned norms, 25,576,416 parameters |
 | Training data | PHerc1667 seed scribbles only: 5,081 rows / 776,978 points |
 | Seeds | 13, 27, 42 (2,000 updates each, batch 4, EMA teacher) |
@@ -56,6 +65,99 @@ Effective training time is reconstructed from 2,000 audited `updates.jsonl` rows
 per seed because the stored `training_seconds` field is `0.0` after the final
 validation-only resume session.
 
+### Post-v1.0.0 follow-up — 3-seed mean-probability ensemble (published in v1.0.1)
+
+`repro/eval_ensemble_validation.py` scores the three released teacher weights
+separately on the same 1,891 validation tiles / 158,385 points (single-seed
+replication within 4×10⁻⁵ of the published metrics; thresholds within 0.0016;
+exported weights are bitwise identical to source checkpoints), then averages
+their probabilities (no TTA):
+
+![3-seed ensemble internal validation summary](results/figures/ensemble_summary.svg)
+
+| Model (PHerc1667 internal validation) | AP | Best F0.5 | F0.5@0.5 | Best threshold |
+|---|---:|---:|---:|---:|
+| Seed 13 | 0.4565 | 0.4824 | 0.4818 | 0.5171 |
+| Seed 27 | 0.4846 | 0.5108 | 0.4991 | 0.5369 |
+| Seed 42 | 0.4772 | 0.5011 | 0.4981 | 0.5199 |
+| Single-seed mean ± sample std | 0.4728 ± 0.0146 | 0.4981 ± 0.0144 | 0.4930 ± 0.0097 | 0.5246 ± 0.0108 |
+| **3-seed ensemble** | **0.4777** [0.4081; 0.5397] | **0.5015** [0.4388; 0.5564] | **0.4971** [0.4332; 0.5552] | 0.5290 |
+
+The ensemble is above the single-seed mean and significantly above seed 13
+(paired ΔAP +0.0207, 95 % CI [0.0070; 0.0342]), **but below the best single seed
+27** (paired ΔAP −0.0067, 95 % CI [−0.0280; +0.0134]; Δbest F0.5 −0.0090, 95 %
+CI [−0.0170; −0.0009]). **No ensemble gain is claimed.** Category diagnostics show
+weak separation: ensemble mean probability is 0.5295 for ink (63,249 points),
+0.4959 for `no_ink` (86,781), 0.5041 for `verso`, 0.5151 for `verso_fibre` and
+0.0478 for `air`; raw probabilities are not calibrated. All values are
+aggregate-only; JSON: `results/r4_0_ensemble_validation.json` (1,000 paired
+spatial block-bootstrap draws, seed 13). This follow-up is published in release
+v1.0.1; the weights are unchanged from v1.0.0.
+
+### Post-v1.0.0 follow-up — cheap improvements tested and rejected (published in v1.0.1)
+
+No tested low-cost change was kept; the public weights and headline results are
+unchanged. On the same 1,891 tiles / 158,385 points (paired spatial block
+bootstrap, 1,000 draws, seed 13):
+
+- **Mirror TTA along x (3-seed probability average):** ensemble AP +0.0038
+  [−0.0064; +0.0132], best F0.5 +0.0009 [−0.0035; +0.0060]; seed 42 AP −0.0021;
+  only seed 13 F0.5@0.5 is positive (+0.0052 [0.0011; 0.0085]). Rejected.
+- **Larger context `view_side=128` (seed 13):** AP 0.4533 vs 0.4565 (Δ −0.0032
+  [−0.0104; +0.0053]); best F0.5 +0.0009; 2.37× view compute. Rejected.
+- **Loss variants in matched 100-update fine-tunes from seed 13** (control /
+  label smoothing 0.1 / 0.5 BCE + 0.5 soft Dice): AP 0.4697 / 0.4695 / 0.4702,
+  best F0.5 0.4875 / 0.4873 / 0.4881, F0.5@0.5 0.4863 / 0.4861 / 0.4865.
+  Versus matched control, label smoothing is slightly lower on AP (−0.00024) and
+  Dice+BCE adds only +0.00052 AP [−0.00006; +0.00104] and +0.00017 F0.5@0.5
+  [−0.00273; +0.00311]. The shared control fine-tune gains AP (+0.0132 [0.0024;
+  0.0238]) on this single seed but not F0.5 (intervals include zero); no new
+  weights are adopted. A matched follow-up on seeds 27 and 42 (control and
+  Dice+BCE only) gave Dice-vs-control ΔAP +0.00034 [−0.00014; +0.00083] and
+  +0.00035 [−0.00044; +0.00113], with seed 27 F0.5@0.5 lower (−0.00266
+  [−0.00484; −0.00052]); control-vs-base ΔAP +0.00097 [−0.00687; +0.00793]
+  (seed 27) and +0.00745 [+0.00002; +0.01505] (seed 42); best F0.5 intervals
+  include zero on both, and fixed-threshold F0.5@0.5 is positive only on seed 27
+  (+0.00604 [+0.00166; +0.01045]) while seed 42 includes zero (+0.00353
+  [−0.00077; +0.00763]). The fine-tune gain is inconsistent across seeds and
+  the loss change is negligible; nothing adopted.
+
+Aggregate-only JSON: `results/r4_0_cheap_improvement_tests.json`; details and
+limits in `LIMITATIONS_AND_NEGATIVES.md` (`LIM-16`). No R4.1, PHerc0139 or
+Paris4 access.
+
+### Post-v1.0.0 follow-up — surface 3D→2D variant (rejected, published in v1.0.1)
+
+A surface 3D→2D depth-aggregated variant was prepared and tested on the same
+frozen PHerc1667 validation points. Each 128³ CT tile is projected onto a local
+tangent plane (normal from the smoothed CT structure tensor), an 80×80 grid at
+3-voxel spacing samples 97 depth steps, the papyrus surface is detected along
+each ray, and CT is aggregated in a ±3-voxel slab into 7 channels. Dense
+pseudo-labels are the public R4.0 3-seed teacher probabilities averaged over
+±2 voxels around the detected surface on the same grid. Three small 2D U-Nets
+(880,297 parameters, 80 epochs, BCE on soft dense targets) were trained from
+scratch on 320 safe train seed-only tiles (no validation tile or 26-neighbour
+tile used); validation inference uses CT projection only.
+
+| Model | AP | Best F0.5 | F0.5@0.5 |
+|---|---:|---:|---:|
+| R4.0 3-seed ensemble | 0.4777 | 0.5015 | 0.4971 |
+| Surface 2D seed 13 | 0.3988 | 0.4578 | 0.4543 |
+| Surface 2D seed 27 | 0.3987 | 0.4580 | 0.4532 |
+| Surface 2D seed 42 | 0.3980 | 0.4580 | 0.4536 |
+| **Surface 2D ensemble** | **0.3984** | **0.4580** | **0.4535** |
+
+Paired spatial block bootstrap (1,043-vox blocks, 229 blocks, 1,000 draws, seed
+13): surface ensemble minus R4.0 3-seed ensemble ΔAP −0.0796 [−0.1161;
+−0.0461], Δbest F0.5 −0.0436 [−0.0692; −0.0198], ΔF0.5@0.5 −0.0437 [−0.0654;
+−0.0234]; versus best R4.0 seed 27 ΔAP −0.0863 [−0.1259; −0.0506]. On these
+labeled points the ensemble AP (0.3984) equals validation prevalence (0.3993)
+and F0.5@0.5 (0.4535) equals the all-positive baseline (≈0.4539): near
+no-skill. Rejected: clearly below R4.0 on every metric and seed; no weights or
+headline metrics changed. Aggregate-only JSON: `results/r4_0_surface3d2d_variant.json`; details
+and limits in `LIMITATIONS_AND_NEGATIVES.md` (`LIM-17`). No R4.1, PHerc0139 or
+Paris4 access.
+
 ### Secondary patch-size sensitivity — not the primary result
 
 Same 32 fixed tiles selected by highest ink prevalence on a 256-vox grid
@@ -72,11 +174,48 @@ Same 32 fixed tiles selected by highest ink prevalence on a 256-vox grid
 these values are **not comparable** with the primary all-1,891-tile patch-128
 result and are **not holdout**. They are reported only as a secondary diagnostic.
 
+### Qualitative example — one real validation tile (illustrative only)
+
+![Aggregate qualitative example on one PHerc1667 validation tile](results/figures/qualitative_example.svg)
+
+`repro/qualitative_example.py` runs the seed-13 teacher on CPU for one
+deterministic mixed-label PHerc1667 validation tile: among patch-128 tiles with
+at least 30 positive and 30 negative labeled points, the tile whose total point
+count is closest to the candidate median (tie-break by tile key; key/bbox not
+published). The selected tile has 195 labeled points (90 ink / 105 background).
+On this single tile: AP **0.949**, F0.5@0.5 **0.871**, best F0.5 **0.895** at
+threshold 0.453; mean predicted probability is **0.531** for ink and **0.125**
+for background. The chart publishes only aggregate bins and class means: no raw
+CT scans, labels, coordinates, per-point scores or prediction maps are included.
+**This single tile is illustrative only**, selected by rule rather than outcome;
+it is not a performance estimate. The full 1,891-tile validation above remains
+the evidence.
+
+Reproduce locally on CPU (never PHerc0139 holdout or `PHerc. Paris. 4`). This
+requires the public PHerc1667 volume, the frozen split JSON, the frozen data
+manifest JSON and the frozen source labels Parquet in the governed layout
+described in `code/experiments/island1/README_REPRODUCTION.md`; on another
+machine, update the path constants in `code/experiments/island1/split_guard.py`
+as documented there. The script is pinned to the released seed-13 teacher weight
+(identical in v1.0.0 and v1.0.1).
+
+```bash
+python repro/qualitative_example.py \
+  --split-json <frozen_split.json> --labels <frozen_labels.parquet> \
+  --weights weights/r4_0_seed13_teacher.pt --device cpu \
+  --out-json <local>/qualitative_example.json \
+  --out-panel <local>/qualitative_example_LOCAL_ONLY.svg
+```
+
+`--out-json` reproduces the aggregate values. `--out-panel` writes a
+**local-only** three-panel SVG (CT slice, labeled points, predicted probability)
+and is refused inside the package; never redistribute that panel.
+
 ## What this contribution adds
 
 1. **A direct 3D ink model with open weights.** The R4.0 model predicts ink on
    arbitrary small 3D crops (0.307 mm evaluation patch, far below the 2.5 mm
-   limit) without requiring a surface segmentation or 2D render at inference.
+   maximum crop of the separate 3D Ink Detection Prize) without requiring a surface segmentation or 2D render at inference.
    Three independent seeds and their EMA-teacher weights are included.
 2. **A strict, fail-closed validation protocol.** Frozen PHerc1667 split hashes,
    exact row/point/tile counts, zero PHerc0139/`PHerc. Paris. 4` rows, strict crop
@@ -103,20 +242,25 @@ building block toward reading, **not** a demonstration of readable letters.
 | :--- | :--- |
 | `README.md` | Entry point, real results, quick start, limits, license. |
 | `TECHNICAL_REPORT.md` | Method, data governance, validation protocol, results, reproduction. |
-| `LIMITATIONS_AND_NEGATIVES.md` | Numbered limits (`LIM-01`…`LIM-11`) and non-claims. |
-| `SUBMISSION_GUIDE.md` | Publication/submission checklist and ready-to-adapt English form text (French guide). |
+| `LIMITATIONS_AND_NEGATIVES.md` | Numbered limits (`LIM-01`…`LIM-17`) and non-claims. |
+| `SUBMISSION_GUIDE.md` | Publication/submission checklist and ready-to-paste English form text (French guide). |
+| `FINAL_SUBMISSION_DOSSIER.md` | Dossier final vérifié : règles et dates officielles, liens publics, champs exacts du formulaire, texte à coller et checklist. |
 | `DISCORD_POST.md` | Draft community post (not sent). |
 | `results/r4_0_3seed_summary.json` | Sanitized per-seed and aggregate metrics, counts, provenance hashes. |
 | `results/r4_0_config.json` | Model and validation configuration; public data hashes. |
 | `results/r4_0_training_diagnostics.json` | Effective training times and update-log audit. |
 | `results/r4_0_sensitivity_summary.json` | Secondary top-ink patch sensitivity with caveat. |
+| `results/r4_0_qualitative_example.json` | Aggregate-only single-tile qualitative example (no raw data/coordinates/scores). |
+| `results/r4_0_ensemble_validation.json` | Local follow-up: 3-seed mean-probability ensemble metrics, paired spatial block bootstrap and category diagnostic. |
+| `results/r4_0_cheap_improvement_tests.json` | Post-v1.0.0 negative follow-up (published in v1.0.1): mirror TTA, label smoothing, Dice+BCE and larger view context, plus seeds 27/42 fine-tune follow-up; no change adopted (`LIM-16`). |
+| `results/r4_0_surface3d2d_variant.json` | Post-v1.0.0 negative follow-up (published in v1.0.1): surface 3D→2D depth-aggregated variant with dense R4.0 pseudo-labels; rejected (`LIM-17`). |
 | `results/weights_verification.json` | CPU synthetic forward and bitwise source-equivalence report. |
 | `results/r4_1_status.json` | Explicit statement that R4.1 is not reported in this snapshot. |
-| `results/figures/*.svg` | Aggregate-only SVG figures regenerated from result JSON. |
+| `results/figures/*.svg` | Aggregate-only SVG figures (4) regenerated from result JSON. |
 | `weights/r4_0_seed{13,27,42}_teacher.pt` | Compact inference-only EMA teacher weights (97.7 MiB each). |
 | `code/experiments/island1/` | Frozen source snapshot of training, evaluation, aggregators, audits and tests. |
 | `code/vendor/vesuvius/` | Vendored public `stos` model/data/inference modules used by the scripts. |
-| `repro/` | Offline verifier, weight smoke test, figure/result builders, requirements, sealing script. |
+| `repro/` | Offline verifier, weight smoke test, figure/result builders, single-tile qualitative script, 3-seed ensemble evaluation script, requirements, sealing script. |
 | `MANIFEST.json`, `CHECKSUMS.sha256` | Package manifest and SHA-256 checksums. |
 | `LICENSE`, `THIRD_PARTY_NOTICES.md` | MIT for original code, docs, aggregate results and exported weights; underlying data CC BY-NC 4.0 (not redistributed). |
 
@@ -124,13 +268,13 @@ building block toward reading, **not** a demonstration of readable letters.
 
 The `.pt` weight files are excluded from git to keep the repository small (each
 is below 100 MiB). From a fresh clone, first download the three weights from the
-repository's [Releases page](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.0)
+repository's [Releases page](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.1)
 into `weights/` (or see `weights/README.md`), then install the CPU dependencies
 and verify:
 
 ```bash
 # 1. Put r4_0_seed13_teacher.pt, r4_0_seed27_teacher.pt and r4_0_seed42_teacher.pt in weights/
-#    Option with GitHub CLI: gh release download v1.0.0 --dir weights --pattern 'r4_0_seed*_teacher.pt'
+#    Option with GitHub CLI: gh release download v1.0.1 --dir weights --pattern 'r4_0_seed*_teacher.pt'
 python -m pip install -r repro/requirements-cpu.txt
 python repro/verify_release.py
 python repro/smoke_weights_cpu.py --weights-dir weights
@@ -147,7 +291,7 @@ downloaded first.
 python repro/build_figures.py
 ```
 
-This reads only the sanitized result JSON files and rewrites the two SVG figures
+This reads only the sanitized result JSON files and rewrites the four SVG figures
 deterministically. Re-seal checksums with `python repro/seal_manifest.py` after
 any intentional edit.
 
@@ -197,8 +341,18 @@ These results are an **internal validation on one scroll (PHerc1667)**, with
 `best_f0_5` threshold selection is optimistic; the secondary patch-size numbers
 use high-prevalence top-ink tiles and are not comparable to the primary result.
 The model is a seed-only baseline; the pre-registered seed+grown R4.1 follow-up
-is not yet complete and no R4.1 gain is claimed. No readable text, letter,
-sentence or scroll-level prize claim is made. See `LIMITATIONS_AND_NEGATIVES.md`.
+is not yet complete and no R4.1 gain is claimed. The post-v1.0.0 3-seed ensemble test
+is incremental over the single-seed mean but below the best single seed 27
+(no ensemble gain claimed), and aggregate category means show weak separation
+of ink from `no_ink`/`verso_fibre` (raw probabilities are not calibrated).
+Post-v1.0.0 cheap improvement tests (mirror TTA, label smoothing, Dice+BCE, larger view
+context) gave no robust gain and nothing was adopted (`LIM-16`); a post-v1.0.0 surface
+3D→2D depth-aggregated variant trained on dense R4.0 pseudo-labels was also
+clearly negative (`LIM-17`). No
+clean public external baseline comparison is claimed: the public `stos` model
+saw the PHerc1667 validation scribbles during its 6-scroll training. No readable
+text, letter, sentence or scroll-level prize claim is made. See
+`LIMITATIONS_AND_NEGATIVES.md`.
 
 ## License and data terms
 
@@ -232,11 +386,13 @@ and cite this package by its repository URL:
 
 ## Submission status
 
-- Progress Prizes rules: <https://scrollprize.org/prizes>
-- December 2026 deadline: **2026-12-31 23:59 Pacific** (2027-01-01 08:59 CET).
+- Progress Prizes rules (current official page): <https://vesuviuschallenge.org/prizes>
+- FAQ: <https://vesuviuschallenge.org/faq>
+- December 2026 deadline: **2026-12-31 23:59 Pacific** = **2027-01-01 07:59 UTC** = **2027-01-01 08:59 CET**.
 - Public repository: <https://github.com/toskaman/vesuvius-progress-2026-island1-r4>.
-- Release v1.0.0 with the three weight assets:
-  <https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.0>.
-- Official form: see `SUBMISSION_GUIDE.md`.
+- Release v1.0.1 with the post-v1.0.0 additions and the three weight assets
+  (identical to v1.0.0):
+  <https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.1>.
+- Official form: [December 2026 Progress Prizes](https://docs.google.com/forms/d/e/1FAIpQLSf79zOCx905RYLP0LnlKZpOrlQfCu1oI7hApFwiQAPDJSwiew/viewform); fields and exact paste text in `FINAL_SUBMISSION_DOSSIER.md`.
 - **No prize submission has been sent automatically.** The author must submit
   the official form.

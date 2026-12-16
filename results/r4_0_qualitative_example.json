@@ -1,0 +1,107 @@
+{
+  "schema": "r4-0-qualitative-example-public-v1",
+  "status": "QUALITATIVE_EXAMPLE_DONE",
+  "generated_at_utc": "2026-12-16T15:14:26Z",
+  "scope": "single deterministic tile from PHerc1667 internal validation; illustrative only",
+  "selection_rule": "mixed_label_tile_min_30_per_class_median_total_v1",
+  "selection_rule_description": "Among PHerc1667 validation patch-128 tiles with at least 30 positive and at least 30 negative labeled points, select the tile whose total labeled point count is closest to the median total of that candidate set; tie-break lexicographically by tile key. The tile key and bbox are not published.",
+  "seed": 13,
+  "weights": {
+    "file": "r4_0_seed13_teacher.pt",
+    "format": "r4-teacher-weights-v1",
+    "sha256": "562e52b0857ccdcc7b3adc5ad24d1afbce1dcb46eb537633aa8be00e00579873",
+    "weights": "teacher"
+  },
+  "inference": {
+    "partition": "validation",
+    "scroll": "PHerc1667",
+    "seed_only": true,
+    "device": "cpu",
+    "threads": 2,
+    "patch_side_vox": 128,
+    "patch_side_mm": 0.307072,
+    "spacing_um": 2.399,
+    "model_view_side": 96,
+    "strict_crop_view": "CroppedVolumeView",
+    "seconds": 5.946,
+    "all_predictions_finite": true
+  },
+  "tile_counts": {
+    "tiles_evaluated": 1,
+    "points_scored": 195,
+    "positive_points": 90,
+    "negative_points": 105
+  },
+  "metrics": {
+    "average_precision": 0.9487621718348205,
+    "best_f0_5": 0.8953488372093024,
+    "best_f0_5_threshold": 0.4531555473804474,
+    "f0_5_at_0_5": 0.8714285714285714
+  },
+  "predicted_probability_summary": {
+    "positive_mean": 0.5311124920845032,
+    "negative_mean": 0.12515491247177124,
+    "positive_median": 0.5384854078292847,
+    "negative_median": 0.03798669949173927
+  },
+  "probability_histogram": {
+    "bin_edges": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "positive_counts": [
+      0,
+      0,
+      0,
+      2,
+      27,
+      44,
+      17,
+      0,
+      0,
+      0
+    ],
+    "negative_counts": [
+      79,
+      3,
+      0,
+      8,
+      11,
+      4,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "caveat": "SINGLE TILE, ILLUSTRATIVE ONLY: deterministic mixed-label validation tile, not chosen for a favorable outcome; not a performance estimate, not holdout, not cross-scroll, and not a readable-text claim.",
+  "public_redistribution": {
+    "raw_ct_scans": false,
+    "labels": false,
+    "label_coordinates": false,
+    "per_point_scores": false,
+    "per_tile_prediction_maps": false,
+    "ct_or_prediction_images_in_package": false
+  },
+  "governance": {
+    "partition": "validation",
+    "scroll": "PHerc1667",
+    "pherc0139_evaluated": false,
+    "holdout_evaluated": false,
+    "paris4_accessed": false
+  },
+  "reproduce": {
+    "script": "repro/qualitative_example.py",
+    "command": "python repro/qualitative_example.py --split-json <frozen_split.json> --labels <frozen_labels.parquet> --weights weights/r4_0_seed13_teacher.pt --device cpu --out-json <local>/qualitative_example.json",
+    "panel_note": "Optional --out-panel writes a LOCAL-ONLY CT/label/prediction SVG outside the package; never redistribute that panel."
+  }
+}

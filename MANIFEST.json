@@ -2,8 +2,12 @@
   "schema": "vesuvius-progress-island1-r4-release-v1",
   "status": "R4_0_PUBLIC_RELEASE_READY",
   "package": "vesuvius-progress-2026-island1-r4",
-  "created_at_utc": "2026-12-16T15:03:14Z",
-  "publication_status": "published on GitHub (toskaman/vesuvius-progress-2026-island1-r4, release v1.0.0); prize form not submitted",
+  "created_at_utc": "2026-12-16T19:30:41Z",
+  "publication_status": "published on GitHub (toskaman/vesuvius-progress-2026-island1-r4, release v1.0.1 with post-v1.0.0 additions; R4.0 weights unchanged from v1.0.0); prize form not submitted",
+  "public_release_commit": "b86fd26e03bcc9cf22ac8c5e275d7d0a0485e10c",
+  "public_release_tag": "v1.0.1",
+  "weights_release_tag": "v1.0.0",
+  "local_working_tree_status": "post-v1.0.0 additions published in release v1.0.1 (qualitative example, 3-seed ensemble evaluation, negative cheap-improvement tests and a negative surface 3D->2D variant test; nothing adopted); R4.0 weights unchanged from v1.0.0 (b86fd26)",
   "environment": {
     "python": "3.14.4",
     "platform": "Windows-10-10.0.19045-SP0",
@@ -49,8 +53,13 @@
     },
     {
       "path": "DISCORD_POST.md",
-      "bytes": 1645,
-      "sha256": "19ea4e875468445b6238270d501794c34541c7cd3c5b118bbec50f52ca1141b1"
+      "bytes": 2721,
+      "sha256": "f007d4260f84d07a61f24cc0f4def23bde01e57ace69538d9b3f3c822a8d1dec"
+    },
+    {
+      "path": "FINAL_SUBMISSION_DOSSIER.md",
+      "bytes": 14193,
+      "sha256": "2f00f631b362f91ed0f0285a70e34be78cbfdc99e0d38699944355ae05539552"
     },
     {
       "path": "LICENSE",
@@ -59,23 +68,23 @@
     },
     {
       "path": "LIMITATIONS_AND_NEGATIVES.md",
-      "bytes": 4105,
-      "sha256": "6fa0af50d746c816c62330db650ad2830f7388da3fe287564e9d23abea0a1d4b"
+      "bytes": 12838,
+      "sha256": "60b905100f0ea44abb7ee82ef96c9b0f85c74536594281d650187e4e1eb15da2"
     },
     {
       "path": "README.md",
-      "bytes": 13301,
-      "sha256": "5ae95dc5573920c585f50335d61ba9715566adfb8ee89b63c2f21d48db6c8cbc"
+      "bytes": 23839,
+      "sha256": "d6e3519dfbee349046710600aeabe2cfcb9a1f4a40ee149f0ee42196ac4d43b2"
     },
     {
       "path": "SUBMISSION_GUIDE.md",
-      "bytes": 7991,
-      "sha256": "f38ed08d28706c9e3e07f600a1fc9871060a0d5747570d7097f282d93f3f62e6"
+      "bytes": 8940,
+      "sha256": "cfd1fdb55a0293d9f408a9e85c3a814fb4b26bc9a4e80216f7604721ecb2caf4"
     },
     {
       "path": "TECHNICAL_REPORT.md",
-      "bytes": 8744,
-      "sha256": "e74cfa82b493ba002356bb420feebb2201927c018fb1941ea41e179ca9463de0"
+      "bytes": 20619,
+      "sha256": "2ca1b6727d6995e60d7e246bdaf56466ab28dbe9eec88593c9385f0fae056cc3"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -84,8 +93,8 @@
     },
     {
       "path": "code/experiments/island1/README_REPRODUCTION.md",
-      "bytes": 5931,
-      "sha256": "f6d41b983adb155bb4a24d8f303c51e25fe5437b3b45e18411ddf9ce6842e0e0"
+      "bytes": 9093,
+      "sha256": "5297e92cb3e8a76ef7ae19feced3818b1f1251b7dac53abb603dc8bab8e68bf7"
     },
     {
       "path": "code/experiments/island1/aggregate_r4_1_results.py",
@@ -239,8 +248,8 @@
     },
     {
       "path": "repro/build_figures.py",
-      "bytes": 9462,
-      "sha256": "86d93569e98fb0f77a307b9ed5da9804dd4416fde68bdaa577eca4ee96870364"
+      "bytes": 21033,
+      "sha256": "49838afaac36caee88690b6573b710383335903b1442418cbf53e75895f8f68b"
     },
     {
       "path": "repro/build_results.py",
@@ -248,9 +257,19 @@
       "sha256": "a0a73d9939a55d70a55f6e0ee07250fb1f6208fbec683700822b392245b2bd89"
     },
     {
+      "path": "repro/eval_ensemble_validation.py",
+      "bytes": 32852,
+      "sha256": "b51b636c4cacd5ef2cd2cf13a87a827e888e60ceef59c91375bf6889d37fcb06"
+    },
+    {
       "path": "repro/export_teacher_weights.py",
       "bytes": 7085,
       "sha256": "76a46b75f959d1bd192ec21f7100126ad5e20163baff1072480634dff73e5ba4"
+    },
+    {
+      "path": "repro/qualitative_example.py",
+      "bytes": 22950,
+      "sha256": "730dfcc996a6cb0544df28afff5a1810fec9091aa8587bdf7a937091d4a4f584"
     },
     {
       "path": "repro/requirements-cpu.txt",
@@ -264,8 +283,8 @@
     },
     {
       "path": "repro/seal_manifest.py",
-      "bytes": 4686,
-      "sha256": "d4a5214492aba9602ff5d0eb4d89b374f4b26978df66d7dbaf70c56b0dbd714f"
+      "bytes": 5187,
+      "sha256": "e2bbe43bb38cc22e3bffdc6cd9afcb746ecb536f8baf7d8d6289e886270d39d1"
     },
     {
       "path": "repro/smoke_weights_cpu.py",
@@ -273,14 +292,29 @@
       "sha256": "9d3ef09f5123b83994dc0b54130cbeb0e60b40a8a67879dd60dcdf499bb2a888"
     },
     {
+      "path": "repro/test_eval_ensemble_validation.py",
+      "bytes": 5037,
+      "sha256": "0f09ffb599ec6693f0fcdf4de70eae0a9006ba2578b94f0ba2c0afb59251fae3"
+    },
+    {
       "path": "repro/verify_release.py",
-      "bytes": 18001,
-      "sha256": "3c5e385eda05cf023528ae5545ec0d0548d60274ac76e7e54e7fc6cd89842df2"
+      "bytes": 49366,
+      "sha256": "e012e51b28fba63a091028a5a535e71296eb1a475308649e25dd81b229a2c293"
+    },
+    {
+      "path": "results/figures/ensemble_summary.svg",
+      "bytes": 8993,
+      "sha256": "5af7fec1205e9f85d90dda242390c637e94b2a79da2d78a18763ce148d122b11"
     },
     {
       "path": "results/figures/patch_sensitivity.svg",
       "bytes": 4639,
       "sha256": "f259529ec1fc2278c0e3ef7e21f1cb9fc0faffab3db5d021023010e5f72ba697"
+    },
+    {
+      "path": "results/figures/qualitative_example.svg",
+      "bytes": 7160,
+      "sha256": "edcc39a9fb603a0cf313b5f4f7b5a24e6b4e7476b4955c14773290dfc8306ceb"
     },
     {
       "path": "results/figures/validation_summary.svg",
@@ -293,14 +327,34 @@
       "sha256": "1d2d763f4dc301fc8f562bb37f7767dd0579c8852089900872b65a688f6be6dd"
     },
     {
+      "path": "results/r4_0_cheap_improvement_tests.json",
+      "bytes": 51133,
+      "sha256": "204a09f94b99f204877228d88e6753f9771d7932e0215aa369daf605bb48626d"
+    },
+    {
       "path": "results/r4_0_config.json",
       "bytes": 2504,
       "sha256": "8e7129e5a70571cbc6a2a9fd602e53b90ad45945f886d63fef27fec27c66ffc9"
     },
     {
+      "path": "results/r4_0_ensemble_validation.json",
+      "bytes": 11915,
+      "sha256": "69131c56ee98989d249f68bbab7ba52e139754736a1477fcde577c7ccab6187e"
+    },
+    {
+      "path": "results/r4_0_qualitative_example.json",
+      "bytes": 3208,
+      "sha256": "09033086bc6844114851dfc21b08315700f6bdb27f3b6da8f3eea7df6f4c923a"
+    },
+    {
       "path": "results/r4_0_sensitivity_summary.json",
       "bytes": 4493,
       "sha256": "cf63074ac2df8d8daf03f49837d162ac6b0486dc19eadf8b2f06b68cca14ff9f"
+    },
+    {
+      "path": "results/r4_0_surface3d2d_variant.json",
+      "bytes": 18685,
+      "sha256": "57398a9ac576c9963dd8da01c4ef72bf2ab4a1d11ffc3ee182a5a8a499f3e33e"
     },
     {
       "path": "results/r4_0_training_diagnostics.json",
@@ -319,8 +373,8 @@
     },
     {
       "path": "weights/README.md",
-      "bytes": 2516,
-      "sha256": "db690a5c0c5c4b7e1a5bc57536ec25b3a7d75552de77c40fccb5e688bca52121"
+      "bytes": 2551,
+      "sha256": "0119fadb83a0ba3db82344196d37a7f0e342724cb26c135c20c5411eb0253133"
     },
     {
       "path": "weights/r4_0_seed13_teacher.pt",
