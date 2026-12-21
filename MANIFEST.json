@@ -1,13 +1,15 @@
 {
   "schema": "vesuvius-progress-island1-r4-release-v1",
-  "status": "R4_0_PUBLIC_RELEASE_READY",
+  "status": "PROGRESS_PRIZE_V1_1_0_STAGING_READY",
   "package": "vesuvius-progress-2026-island1-r4",
-  "created_at_utc": "2026-12-16T19:30:41Z",
-  "publication_status": "published on GitHub (toskaman/vesuvius-progress-2026-island1-r4, release v1.0.1 with post-v1.0.0 additions; R4.0 weights unchanged from v1.0.0); prize form not submitted",
-  "public_release_commit": "b86fd26e03bcc9cf22ac8c5e275d7d0a0485e10c",
-  "public_release_tag": "v1.0.1",
-  "weights_release_tag": "v1.0.0",
-  "local_working_tree_status": "post-v1.0.0 additions published in release v1.0.1 (qualitative example, 3-seed ensemble evaluation, negative cheap-improvement tests and a negative surface 3D->2D variant test; nothing adopted); R4.0 weights unchanged from v1.0.0 (b86fd26)",
+  "created_at_utc": "2026-12-21T19:31:51Z",
+  "publication_status": "STAGING_VERIFIED_NOT_PUSHED_NOT_PUBLISHED",
+  "public_release_commit": null,
+  "public_release_tag": "v1.1.0",
+  "weights_release_tag": "v1.1.0",
+  "previous_public_release_tag": "v1.0.1",
+  "previous_weights_release_tag": "v1.0.0",
+  "local_working_tree_status": "private staging for v1.1.0: R4.0 weights unchanged; R4.2 3-seed success and weights added; R4.1 partial 2/3 reported as exploratory only; pre-registered PHerc0841 zero-shot decision recorded; not pushed and not published",
   "environment": {
     "python": "3.14.4",
     "platform": "Windows-10-10.0.19045-SP0",
@@ -20,24 +22,42 @@
     "underlying_vesuvius_data_not_redistributed": "CC BY-NC 4.0"
   },
   "headline": {
-    "model": "R4.0 seed-only 3D ink detector, 3 seeds (13, 27, 42)",
-    "validation": "internal PHerc1667 validation only; not a holdout",
+    "model": "R4.2 pre-registered fine-tune, 3 seeds (13, 27, 42) on PHerc1667 seed-only internal validation; R4.0 baseline unchanged and still included",
+    "validation": "internal PHerc1667 validation only; not a holdout, not cross-scroll",
     "tiles": 1891,
     "points": 158385,
-    "average_precision_mean": 0.4727650209719041,
-    "average_precision_std_sample": 0.014580769530630788,
-    "best_f0_5_mean": 0.4980721825860885,
-    "best_f0_5_std_sample": 0.014421580340655833,
-    "f0_5_at_0_5_mean": 0.4930155819181395,
-    "f0_5_at_0_5_std_sample": 0.009724467420119112
+    "r4_0_average_precision_mean": 0.4727650209719041,
+    "r4_0_average_precision_std_sample": 0.014580769530630788,
+    "r4_2_average_precision_mean": 0.547789489624507,
+    "r4_2_average_precision_std_sample": 0.005936214762803878,
+    "r4_2_best_f0_5_mean": 0.5354996093375451,
+    "r4_2_f0_5_at_0_5_mean": 0.5289834940049941,
+    "r4_2_delta_ap_vs_r4_0_mean": 0.07502446865260289,
+    "r4_2_pre_registered_verdict": "SUCCESS_PRE_REGISTERED_CRITERIA_MET",
+    "external_eval_pherc0841_decision": "NOT_ESTABLISHED"
   },
-  "r4_1_reported": false,
+  "r4_1_reported": true,
+  "r4_1_status": "PARTIAL_2_OF_3_NOT_CLAIMED",
+  "r4_1_promotion_claimed": false,
+  "r4_2_released": true,
+  "weights_released": [
+    "r4_0_seed13_teacher.pt",
+    "r4_0_seed27_teacher.pt",
+    "r4_0_seed42_teacher.pt",
+    "r4_2_seed13_teacher.pt",
+    "r4_2_seed27_teacher.pt",
+    "r4_2_seed42_teacher.pt"
+  ],
   "governance": {
     "pherc0139_evaluated": false,
     "holdout_evaluated": false,
     "paris4_accessed": false,
     "raw_scans_redistributed": false,
-    "labels_redistributed": false
+    "labels_redistributed": false,
+    "coordinates_redistributed": false,
+    "per_point_scores_redistributed": false,
+    "readable_text_claimed": false,
+    "prize_outcome_claimed": false
   },
   "weights_verified": true,
   "files": [
@@ -53,13 +73,13 @@
     },
     {
       "path": "DISCORD_POST.md",
-      "bytes": 2721,
-      "sha256": "f007d4260f84d07a61f24cc0f4def23bde01e57ace69538d9b3f3c822a8d1dec"
+      "bytes": 3009,
+      "sha256": "7f64bec39256dd4047c6a63e54b14d0ca8d7d9ccc103a2af15679a748146555f"
     },
     {
       "path": "FINAL_SUBMISSION_DOSSIER.md",
-      "bytes": 14193,
-      "sha256": "2f00f631b362f91ed0f0285a70e34be78cbfdc99e0d38699944355ae05539552"
+      "bytes": 19907,
+      "sha256": "5b2f62a98869b9e745b45bec19537c963475a2daede885a5bd19e9353b047072"
     },
     {
       "path": "LICENSE",
@@ -68,23 +88,23 @@
     },
     {
       "path": "LIMITATIONS_AND_NEGATIVES.md",
-      "bytes": 12838,
-      "sha256": "60b905100f0ea44abb7ee82ef96c9b0f85c74536594281d650187e4e1eb15da2"
+      "bytes": 17168,
+      "sha256": "dd001581383e8459fa394201a00115d4c1e94b4ca75058a8ebfaba790279e8ad"
     },
     {
       "path": "README.md",
-      "bytes": 23839,
-      "sha256": "d6e3519dfbee349046710600aeabe2cfcb9a1f4a40ee149f0ee42196ac4d43b2"
+      "bytes": 31368,
+      "sha256": "021bf8d7f0b9ccdd13a714d06e3015eac688bc31b359e5d7ea16a9f7a098c1c7"
     },
     {
       "path": "SUBMISSION_GUIDE.md",
-      "bytes": 8940,
-      "sha256": "cfd1fdb55a0293d9f408a9e85c3a814fb4b26bc9a4e80216f7604721ecb2caf4"
+      "bytes": 10131,
+      "sha256": "7e45737de85cd0020f63388561ae8cd31730fb312b58ceb57bb93eb71694ccfe"
     },
     {
       "path": "TECHNICAL_REPORT.md",
-      "bytes": 20619,
-      "sha256": "2ca1b6727d6995e60d7e246bdaf56466ab28dbe9eec88593c9385f0fae056cc3"
+      "bytes": 25411,
+      "sha256": "e2c05e0937bbba652f91ea4619c12d01e6cdb448c6242cf8ede8b4ad1121e61f"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -93,8 +113,8 @@
     },
     {
       "path": "code/experiments/island1/README_REPRODUCTION.md",
-      "bytes": 9093,
-      "sha256": "5297e92cb3e8a76ef7ae19feced3818b1f1251b7dac53abb603dc8bab8e68bf7"
+      "bytes": 9323,
+      "sha256": "f36ced75aefbb612df2eb2552422d0ed54baf11c33301015c334adcbf2e2174f"
     },
     {
       "path": "code/experiments/island1/aggregate_r4_1_results.py",
@@ -248,8 +268,8 @@
     },
     {
       "path": "repro/build_figures.py",
-      "bytes": 21033,
-      "sha256": "49838afaac36caee88690b6573b710383335903b1442418cbf53e75895f8f68b"
+      "bytes": 28984,
+      "sha256": "6cabd9e539853b708629343fdd25d570e5ff6e60d9eef1d55cc04c7a2a0c6221"
     },
     {
       "path": "repro/build_results.py",
@@ -263,8 +283,8 @@
     },
     {
       "path": "repro/export_teacher_weights.py",
-      "bytes": 7085,
-      "sha256": "76a46b75f959d1bd192ec21f7100126ad5e20163baff1072480634dff73e5ba4"
+      "bytes": 8642,
+      "sha256": "159d426a5403865b799bc76320ecc259bbfdce253c636f4eda1a784f58ceeec2"
     },
     {
       "path": "repro/qualitative_example.py",
@@ -283,13 +303,13 @@
     },
     {
       "path": "repro/seal_manifest.py",
-      "bytes": 5187,
-      "sha256": "e2bbe43bb38cc22e3bffdc6cd9afcb746ecb536f8baf7d8d6289e886270d39d1"
+      "bytes": 6944,
+      "sha256": "78e9d50388b98bc16a037dda49d785e2ba054f1793686645defc905ec4a8dc48"
     },
     {
       "path": "repro/smoke_weights_cpu.py",
-      "bytes": 8751,
-      "sha256": "9d3ef09f5123b83994dc0b54130cbeb0e60b40a8a67879dd60dcdf499bb2a888"
+      "bytes": 10732,
+      "sha256": "22306d77b09a9fcbf622c4db7bfb6dd8629a2c4578bbc92fe4dba1c2de119c64"
     },
     {
       "path": "repro/test_eval_ensemble_validation.py",
@@ -297,14 +317,39 @@
       "sha256": "0f09ffb599ec6693f0fcdf4de70eae0a9006ba2578b94f0ba2c0afb59251fae3"
     },
     {
+      "path": "repro/test_release_v1_1_0.py",
+      "bytes": 6578,
+      "sha256": "e00932dcf2c423a977f707c03a0d07ea60987e449c91fb0d28fbe48f597b2947"
+    },
+    {
       "path": "repro/verify_release.py",
-      "bytes": 49366,
-      "sha256": "e012e51b28fba63a091028a5a535e71296eb1a475308649e25dd81b229a2c293"
+      "bytes": 70772,
+      "sha256": "d90c734c45581113ea08585f7b46efaf39bb09e38898382855cebf590f44d045"
+    },
+    {
+      "path": "results/external_eval_fragments_2d_diagnostic.json",
+      "bytes": 2955,
+      "sha256": "755141bdafa64b740a14058ec00a2a867503ed1476eaa4bec6e8ee829fc0ef86"
+    },
+    {
+      "path": "results/external_eval_pherc0841.json",
+      "bytes": 33883,
+      "sha256": "6d1a934a5c0586acc81c250bbdf0e1651c73f05cf1ae12e9f0c76b6897a02a35"
+    },
+    {
+      "path": "results/external_eval_pherc0841_r4_0_diagnostics.json",
+      "bytes": 2994,
+      "sha256": "6569e6f1d891badcb2a509a13c01b45a11930a357ebe217c062a8efe8d8bf4d0"
     },
     {
       "path": "results/figures/ensemble_summary.svg",
       "bytes": 8993,
       "sha256": "5af7fec1205e9f85d90dda242390c637e94b2a79da2d78a18763ce148d122b11"
+    },
+    {
+      "path": "results/figures/external_eval_summary.svg",
+      "bytes": 5281,
+      "sha256": "a7069ae5168c8bbe66efe932c9e4a1364eea00b7b26888ec0b6453d44b67c1ba"
     },
     {
       "path": "results/figures/patch_sensitivity.svg",
@@ -315,6 +360,11 @@
       "path": "results/figures/qualitative_example.svg",
       "bytes": 7160,
       "sha256": "edcc39a9fb603a0cf313b5f4f7b5a24e6b4e7476b4955c14773290dfc8306ceb"
+    },
+    {
+      "path": "results/figures/r4_2_summary.svg",
+      "bytes": 5736,
+      "sha256": "2ba84d4a64389a9a96dd64b549f0fbdc6c5817609e2e9e11c253cc4f92e4e4b3"
     },
     {
       "path": "results/figures/validation_summary.svg",
@@ -362,19 +412,34 @@
       "sha256": "aff2a85ddd0b7fd84d8fa86a534506b82df9d96ac52e8eca66ccf38f988fb19c"
     },
     {
+      "path": "results/r4_1_partial_summary.json",
+      "bytes": 2446,
+      "sha256": "18a90f1b90f9d5f2baa0415e023eba9228d7ae4a1e0b41d95517dfef38778c6a"
+    },
+    {
       "path": "results/r4_1_status.json",
-      "bytes": 556,
-      "sha256": "60154970f25c934e893a94ad28d35c5e7d8ff3e4d7bf2c4ba4a41869c3ee97e9"
+      "bytes": 752,
+      "sha256": "149f0b809ddb0f8f25d64a6a6a0447fab1aff159876836c8aed341189f6cead8"
+    },
+    {
+      "path": "results/r4_2_3seed_summary.json",
+      "bytes": 13579,
+      "sha256": "232f5d9609d8277f0eeb00a4c0b48f20769eb5d5d551d37934b37d757aca2085"
+    },
+    {
+      "path": "results/r4_2_config.json",
+      "bytes": 3928,
+      "sha256": "b0adaa41ec20840a9ae83976a946c55386e3c3b557ac3af916dd63a56d766dba"
     },
     {
       "path": "results/weights_verification.json",
-      "bytes": 8498,
-      "sha256": "8ada744f27d0194fd5f7ebbdfaea340809d0a00024410f45ea56591fa3cc094d"
+      "bytes": 17114,
+      "sha256": "732997e56785f1409cbc8ba542c22126ec16b3ac60f6f7e4dd57e62ab9877b0a"
     },
     {
       "path": "weights/README.md",
-      "bytes": 2551,
-      "sha256": "0119fadb83a0ba3db82344196d37a7f0e342724cb26c135c20c5411eb0253133"
+      "bytes": 3652,
+      "sha256": "0d1bf62eab2d6ddb15a28708d3c75e940d22718467c54c6b1c1fb684908092d4"
     },
     {
       "path": "weights/r4_0_seed13_teacher.pt",
@@ -390,6 +455,21 @@
       "path": "weights/r4_0_seed42_teacher.pt",
       "bytes": 102414028,
       "sha256": "899982a761075c0b9f45b044bb0281d9d4555527b6df69e33ec49e324af5fc50"
+    },
+    {
+      "path": "weights/r4_2_seed13_teacher.pt",
+      "bytes": 102414092,
+      "sha256": "dbf1d437c507414fbaade6614b0350863afd86f9e1714a1ad825c01484ee7a85"
+    },
+    {
+      "path": "weights/r4_2_seed27_teacher.pt",
+      "bytes": 102414092,
+      "sha256": "a38559ae52ddaf1978b89d69b668f0340bc9e98a5a8a316c8e37943e788d83ba"
+    },
+    {
+      "path": "weights/r4_2_seed42_teacher.pt",
+      "bytes": 102414092,
+      "sha256": "67180b325ddd85d2113ac6deba78f441cb722f7dfe78858d8f5fce1706487cf5"
     }
   ]
 }

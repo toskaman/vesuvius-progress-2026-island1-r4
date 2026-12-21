@@ -280,17 +280,111 @@ def make_ensemble_svg(ens: dict[str, Any]) -> str:
     return "\n".join(parts) + "\n"
 
 
+def make_r4_2_svg(r42: dict[str, Any]) -> str:
+    w, h = 980, 560
+    parts = svg_header(w, h, "R4.2 internal PHerc1667 validation, 3 seeds vs R4.0")
+    parts.append('<text x="32" y="38" class="title">R4.2 pre-registered fine-tune — internal PHerc1667 validation</text>')
+    parts.append('<text x="32" y="60" class="sub">1,891 tiles · 158,385 labeled points · patch 128 vox · view 128³ · 8,000 updates · bars: per-seed R4.2, dashed line: R4.0 mean</text>')
+    seeds = ["13", "27", "42"]
+    colors = {"13": "#2563eb", "27": "#0f766e", "42": "#b45309"}
+    panels = [("average_precision", "Average precision (AP)", 78.0, 0.62), ("f0_5_at_0_5", "F0.5@0.5 (fixed threshold)", 548.0, 0.62)]
+    y_zero = 420.0
+    r40_means = {"average_precision": 0.4727650209719041, "f0_5_at_0_5": 0.4930155819181395}
+    for metric_key, panel_title, x0, y_max in panels:
+        parts.append(f'<text x="{x0}" y="98" class="label" font-weight="700">{esc(panel_title)}</text>')
+        plot_w = 330.0
+        def y_of(value: float) -> float:
+            return y_zero - (float(value) / y_max) * 290.0
+        for tick in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6):
+            yy = y_of(tick)
+            parts.append(f'<line x1="{x0:.1f}" y1="{yy:.1f}" x2="{x0 + plot_w:.1f}" y2="{yy:.1f}" class="grid"/>')
+            parts.append(f'<text x="{x0 - 8:.1f}" y="{yy + 4:.1f}" text-anchor="end" class="small">{tick:.1f}</text>')
+        parts.append(f'<line x1="{x0:.1f}" y1="{y_zero:.1f}" x2="{x0 + plot_w:.1f}" y2="{y_zero:.1f}" class="axis"/>')
+        group_w = plot_w / 3.0
+        for i, seed in enumerate(seeds):
+            rec = r42["per_seed"][seed]
+            value = float(rec["metrics"][metric_key])
+            cx = x0 + group_w * (i + 0.5)
+            top = y_of(value)
+            parts.append(f'<rect x="{cx - 28:.1f}" y="{top:.1f}" width="56" height="{y_zero - top:.1f}" rx="4" fill="{colors[seed]}" opacity="0.9"/>')
+            parts.append(f'<text x="{cx:.1f}" y="{top - 9:.1f}" text-anchor="middle" class="val">{value:.3f}</text>')
+            parts.append(f'<text x="{cx:.1f}" y="{y_zero + 20:.1f}" text-anchor="middle" class="label">seed {seed}</text>')
+        ybase = y_of(r40_means[metric_key])
+        parts.append(f'<line x1="{x0:.1f}" y1="{ybase:.1f}" x2="{x0 + plot_w:.1f}" y2="{ybase:.1f}" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4"/>')
+        parts.append(f'<text x="{x0 + plot_w - 2:.1f}" y="{ybase - 6:.1f}" text-anchor="end" class="small">R4.0 mean {r40_means[metric_key]:.4f}</text>')
+    agg = r42["aggregate"]
+    parts.append(f'<text x="32" y="478" class="label"><tspan font-weight="700">R4.2 mean ± sample std:</tspan> AP {float(agg["average_precision"]["mean"]):.4f} ± {float(agg["average_precision"]["std_sample"]):.4f} · best F0.5 {float(agg["best_f0_5"]["mean"]):.4f} ± {float(agg["best_f0_5"]["std_sample"]):.4f} · F0.5@0.5 {float(agg["f0_5_at_0_5"]["mean"]):.4f} ± {float(agg["f0_5_at_0_5"]["std_sample"]):.4f}</text>')
+    parts.append(f'<text x="32" y="500" class="label"><tspan font-weight="700">Mean ΔAP vs R4.0 same seed:</tspan> +{float(agg["delta_ap_vs_r4_0_same_seed"]["mean"]):.4f} ± {float(agg["delta_ap_vs_r4_0_same_seed"]["std_sample"]):.4f} · pre-registered criteria: mean AP ≥ 0.5000 and ΔAP ≥ +0.0200 (met)</text>')
+    parts.append('<rect x="32" y="514" width="916" height="28" rx="4" fill="#fef2f2" stroke="#fecaca"/>')
+    parts.append('<text x="42" y="532" class="caveat">INTERNAL PHERC1667 VALIDATION ONLY — not holdout, not cross-scroll, not readable text. best F0.5 threshold is selected in-sample.</text>')
+    parts.append('<text x="32" y="552" class="small">Source: results/r4_2_3seed_summary.json. Whiskers omitted; per-seed marginal CIs are in the JSON. R4.0 weights and metrics unchanged.</text>')
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
+
+
+def make_external_svg(ext: dict[str, Any]) -> str:
+    w, h = 980, 560
+    parts = svg_header(w, h, "PHerc0841 zero-shot external evaluation: R4.0 baseline vs R4.2 candidate")
+    parts.append('<text x="32" y="38" class="title">PHerc0841 zero-shot external evaluation — R4.0 vs R4.2</text>')
+    ds = ext["dataset"]
+    parts.append(f'<text x="32" y="60" class="sub">3 segments · 9 label-only windows · {int(ds["n_points"]):,} supervised points · prevalence {float(ds["prevalence"]):.4f} · 2.403 µm CT · no training or tuning on PHerc0841</text>')
+    pooled = ext["metrics_pooled"]
+    base = pooled["baseline_r4_0_ensemble"]
+    cand = pooled["candidate_r4_2_ensemble"]
+    panels = [("average_precision", "Pooled AP", 86.0), ("auroc", "Pooled AUROC", 548.0)]
+    y_zero, y_max = 392.0, 1.0
+    def y_of(v: float) -> float:
+        return y_zero - (float(v) / y_max) * 270.0
+    for metric, title, x0 in panels:
+        parts.append(f'<text x="{x0}" y="98" class="label" font-weight="700">{esc(title)}</text>')
+        plot_w = 330.0
+        for tick in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0):
+            yy = y_of(tick)
+            parts.append(f'<line x1="{x0:.1f}" y1="{yy:.1f}" x2="{x0 + plot_w:.1f}" y2="{yy:.1f}" class="grid"/>')
+            parts.append(f'<text x="{x0 - 8:.1f}" y="{yy + 4:.1f}" text-anchor="end" class="small">{tick:.1f}</text>')
+        parts.append(f'<line x1="{x0:.1f}" y1="{y_zero:.1f}" x2="{x0 + plot_w:.1f}" y2="{y_zero:.1f}" class="axis"/>')
+        for i, (name, val, color) in enumerate((("R4.0 baseline", float(base[metric]), "#6b7280"), ("R4.2 candidate", float(cand[metric]), "#2563eb"))):
+            cx = x0 + plot_w * (0.3 + 0.4 * i)
+            top = y_of(val)
+            parts.append(f'<rect x="{cx - 42:.1f}" y="{top:.1f}" width="84" height="{y_zero - top:.1f}" rx="4" fill="{color}" opacity="0.9"/>')
+            parts.append(f'<text x="{cx:.1f}" y="{top - 9:.1f}" text-anchor="middle" class="val">{val:.4f}</text>')
+            parts.append(f'<text x="{cx:.1f}" y="{y_zero + 20:.1f}" text-anchor="middle" class="small">{esc(name)}</text>')
+    segs = ext["metrics_by_segment"]
+    parts.append('<text x="32" y="438" class="label" font-weight="700">Per-segment AP (point estimates)</text>')
+    parts.append('<text x="300" y="438" class="small">R4.0 baseline (grey) vs R4.2 candidate (blue)</text>')
+    x0, plot_x = 86.0, 190.0
+    plot_w = 750.0
+    for i, seg_id in enumerate(("w00", "ag144", "ag174")):
+        b = float(segs[seg_id]["models"]["baseline_r4_0_ensemble"]["average_precision"])
+        c = float(segs[seg_id]["models"]["candidate_r4_2_ensemble"]["average_precision"])
+        yy = 458.0 + i * 22.0
+        parts.append(f'<text x="32" y="{yy + 4:.1f}" class="small">{seg_id}</text>')
+        parts.append(f'<rect x="{plot_x:.1f}" y="{yy - 8:.1f}" width="{b * plot_w:.1f}" height="8" fill="#9ca3af"/>')
+        parts.append(f'<rect x="{plot_x:.1f}" y="{yy + 1:.1f}" width="{c * plot_w:.1f}" height="8" fill="#2563eb"/>')
+        parts.append(f'<text x="{plot_x + max(b, c) * plot_w + 6:.1f}" y="{yy + 5:.1f}" class="small">{b:.3f} → {c:.3f}</text>')
+    decision = ext["decision"]
+    parts.append('<rect x="32" y="522" width="916" height="28" rx="4" fill="#fef2f2" stroke="#fecaca"/>')
+    parts.append(f'<text x="42" y="540" class="caveat">PRE-REGISTERED DECISION: {esc(decision["status"])}. R4.0 baseline was near chance; SUPPORTED would not prove absolute external usefulness. Not holdout; no readable-text claim.</text>')
+    parts.append('<text x="32" y="512" class="small">Source: results/external_eval_pherc0841.json. 1,000 paired spatial block-bootstrap draws (1 mm blocks, 132 blocks, seed 13). No per-point scores or window coordinates published.</text>')
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
+
+
 def main() -> int:
     summary = json.loads((RESULTS / "r4_0_3seed_summary.json").read_text(encoding="utf-8"))
     sens = json.loads((RESULTS / "r4_0_sensitivity_summary.json").read_text(encoding="utf-8"))
     qualitative = json.loads((RESULTS / "r4_0_qualitative_example.json").read_text(encoding="utf-8"))
     ensemble = json.loads((RESULTS / "r4_0_ensemble_validation.json").read_text(encoding="utf-8"))
+    r42 = json.loads((RESULTS / "r4_2_3seed_summary.json").read_text(encoding="utf-8"))
+    external = json.loads((RESULTS / "external_eval_pherc0841.json").read_text(encoding="utf-8"))
     FIGURES.mkdir(parents=True, exist_ok=True)
     outputs = {
         "validation_summary.svg": make_validation_svg(summary),
         "patch_sensitivity.svg": make_sensitivity_svg(sens),
         "qualitative_example.svg": make_qualitative_svg(qualitative),
         "ensemble_summary.svg": make_ensemble_svg(ensemble),
+        "r4_2_summary.svg": make_r4_2_svg(r42),
+        "external_eval_summary.svg": make_external_svg(external),
     }
     for name, text in outputs.items():
         path = FIGURES / name

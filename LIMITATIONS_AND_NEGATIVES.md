@@ -4,8 +4,12 @@ These limits are part of the contribution and must be quoted with any result.
 
 > **Version note:** `LIM-13` to `LIM-17` and the post-`v1.0.0` follow-ups
 > (qualitative example, 3-seed ensemble, cheap-improvement tests and surface
-> 3D→2D variant) are included in release `v1.0.1`; the exported R4.0 weights
-> and headline metrics are unchanged from `v1.0.0` (`b86fd26`).
+> 3D→2D variant) were published in release `v1.0.1`; the exported R4.0 weights
+> and headline metrics are unchanged from `v1.0.0` (`b86fd26`). `LIM-18` to
+> `LIM-22` cover **v1.1.0**, published 2026-12-21 UTC: R4.1 partial status,
+> R4.2 pre-registered internal success, the PHerc0841 zero-shot external decision
+> `NOT_ESTABLISHED`, the 2D fragments diagnostic fallback, and non-claims.
+> v1.1.0 is published; no readable-text or prize-outcome claim is made.
 
 - **LIM-01 — Internal validation only.** Every score is on the frozen
   **PHerc1667 internal validation** split. It is **not a holdout**, **not
@@ -31,11 +35,11 @@ These limits are part of the contribution and must be quoted with any result.
   (`top_ink_on_256_tile_grid_v1`). Its AP ~0.977 is **not comparable** with the
   primary all-1,891-tile patch-128 result and is **not holdout**; it is a
   diagnostic only.
-- **LIM-06 — Seed-only baseline; R4.1 not claimed.** R4.0 uses only PHerc1667
-  seed scribbles (5,081 rows / 776,978 points) and does not use grown rows. The
-  pre-registered R4.1 seed+grown follow-up was still running at this snapshot;
-  no R4.1 metric, improvement, or promotion verdict is claimed. It may turn out
-  worse or inconclusive.
+- **LIM-06 — Seed-only baseline; R4.1 partial and not claimed.** R4.0 uses only
+  PHerc1667 seed scribbles (5,081 rows / 776,978 points) and does not use grown
+  rows. The pre-registered R4.1 seed+grown follow-up was still running at the
+  v1.0.1 snapshot; v1.1.0 reports only the partial 2-of-3 seeds exploratory
+  aggregate (`LIM-18`), with no R4.1 weight, improvement or promotion claim.
 - **LIM-07 — Small sample and single model family.** Three seeds, one scroll,
   one architecture family (`stos` residual 25.58 M parameters), 2,000 updates,
   patch 128 primary evaluation. The post-v1.0.0 follow-up evaluates a
@@ -177,3 +181,55 @@ These limits are part of the contribution and must be quoted with any result.
   tiles, small 2D U-Net from scratch and dense teacher targets; other
   architectures, more tiles or auxiliary sparse train-point labels were not
   tested.
+- **LIM-18 — R4.1 is an incomplete follow-up (2 of 3 seeds), exploratory only.**
+  Only seeds 13 and 27 completed; seed 42 was not launched. The pre-registered
+  3-seed promotion rule cannot be executed, no paired-bootstrap promotion claim
+  is made, and **no R4.1 weights are published**. Per-seed AP is 0.4742 (seed 13)
+  and 0.5160 (seed 27); the 2-seed exploratory mean is AP 0.4951 ± 0.0296,
+  best F0.5 0.5094 ± 0.0062, F0.5@0.5 0.5074 ± 0.0076. These values must be read
+  as partial exploratory diagnostics, not as an improvement claim.
+- **LIM-19 — R4.2 meets its pre-registered internal criterion only.** On the
+  unchanged frozen PHerc1667 internal validation (1,891 tiles / 158,385 points,
+  patch 128, view 128³, 8,000 updates), the three R4.2 seeds score AP 0.5545 /
+  0.5456 / 0.5433, mean AP **0.5478 ± 0.0059**, mean ΔAP vs R4.0 **+0.0750 ±
+  0.0201**, best F0.5 0.5355 ± 0.0037, F0.5@0.5 0.5290 ± 0.0008. The
+  pre-registered success criterion (mean AP ≥ 0.5000 and mean ΔAP ≥ +0.0200)
+  is met, so three verified R4.2 teacher weights are included. This is still
+  internal single-scroll sparse-point validation: **not holdout, not
+  cross-scroll, not readable text**; `best F0.5` threshold selection is
+  in-sample; per-seed CIs are marginal block-bootstrap intervals. The secondary
+  pre-registered arm B (R4.1 seed-13 init, seed 13 only) was **not launched**
+  and is not reported; no arm B claim is made.
+- **LIM-20 — PHerc0841 external decision is NOT_ESTABLISHED; R4.0 baseline is
+  near chance.** On PHerc0841 (3 public segments, 9 label-only windows,
+  588,976 supervised points, prevalence 0.2733; zero-shot, no training or
+  tuning on external data; fixed threshold 0.5), R4.0 baseline ensemble scores
+  AP 0.2790, AUROC 0.4982, F0.5@0.5 0.2699, ECE 0.1892 — near chance, worse
+  calibrated than the PHerc1667 prevalence constant (ECE 0.1260), with segment
+  AUROCs 0.5276 / 0.5082 / 0.4389. R4.2 candidate ensemble scores AP 0.3025,
+  AUROC 0.5118, F0.5@0.5 0.2752, best F0.5 0.3198, ECE 0.1752. Paired spatial
+  block bootstrap (1,000 draws, seed 13, 1 mm blocks, 132 blocks, 417 vox):
+  ΔAP **+0.0235 [0.0081; 0.0401]** (P(Δ>0)=0.998, 1,000 finite draws), ΔAUROC
+  **+0.0136 [−0.0006; +0.0278]** (P=0.971), ΔF0.5@0.5 **+0.0053 [−0.0199;
+  +0.0295]**, ΔECE −0.0139 [−0.0382; +0.0184]. All three segments have positive
+  point ΔAP (`w00` +0.0070, `ag144` +0.0539, `ag174` +0.0040). Four of five
+  pre-registered criteria pass, but the pooled ΔAUROC 95 % CI lower bound is
+  −0.0006, not > 0: the pre-registered decision is **NOT_ESTABLISHED**, so **no
+  external gain is claimed** and only descriptive metrics are reported. Even
+  the directional AP improvement is relative to a near-chance R4.0 baseline
+  and does not prove absolute external usefulness. Residual untested risks:
+  CT orientation/preparation not re-executed and the “air response” hypothesis
+  untested; post-hoc CPU diagnostics found no cache/alignment/spacing defect.
+  No post-hoc change to windows, thresholds, metrics or decision rule was made.
+- **LIM-21 — Fragments 2D fallback is diagnostic only.** It uses exposed-surface
+  2D data from two fragments (18 windows, 294,912 points, prevalence 0.2669),
+  is not directly comparable to the 3D CT model on intact volumes, and is not a
+  substitute for PHerc0841. The label-free v2 recalibration improves ECE
+  (0.1324 vs 0.2037) but lowers fixed-0.5-threshold F0.5 because few pixels
+  exceed 0.5 (0.3119 vs 0.3646). No primary decision is based on it; no tuning
+  on fragment labels was done.
+- **LIM-22 — No readable-text or prize-outcome claim.** Sparse-point ink metrics
+  do not demonstrate legible letters, columns or reading. Award decisions
+  belong to Scroll Prize, Inc. Raw scans, labels, coordinates, per-point scores
+  and prediction maps are not redistributed. The R4.0 weights remain unchanged;
+  v1.1.0 is published and no prize outcome is claimed.

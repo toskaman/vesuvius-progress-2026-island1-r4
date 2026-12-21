@@ -1,9 +1,13 @@
 # Guide de publication et de soumission — Progress Prizes, décembre 2026
 
-**État réel :** paquet publié sur GitHub le 16/12/2026 ; release `v1.0.1` avec
-les ajouts post-`v1.0.0` et les trois poids (identiques à la release `v1.0.0`)
-téléversés ; formulaire de soumission non envoyé.
-La soumission au formulaire reste à faire par l'auteur avant la date limite.
+**État réel :** paquet publié sur GitHub ; **release `v1.1.0` publiée le
+21/12/2026 UTC** avec tag `v1.1.0`, six poids (trois R4.0 identiques à
+`v1.0.0`/`v1.0.1` + trois R4.2) et vérifications complètes sur clone public
+neuf PASS. Elle ajoute R4.2 (AP 0,5478 ± 0,0059, ΔAP +0,0750 vs R4.0, critères
+internes atteints, 3 poids vérifiés), R4.1 partiel 2/3 exploratoire, et
+l'évaluation externe PHerc0841 **NOT_ESTABLISHED**. La soumission du formulaire
+reste un geste manuel de l'auteur après accord explicite et avant la date
+limite.
 Le dossier complet (règles vérifiées, liens, champs exacts, texte à coller et
 checklist) est dans `FINAL_SUBMISSION_DOSSIER.md`.
 
@@ -60,6 +64,16 @@ avec poids ouverts et validation interne PHerc1667**, pas d'un outil d'audit.
   et ne les surévalue pas.
   Le baseline public `stos` a vu les labels de validation PHerc1667 et n'est pas
   une comparaison externe propre.
+- **v1.1.0 (publié le 21/12/2026 UTC)** : R4.2, fine-tune long pré-enregistré depuis
+  R4.0 (8 000 updates, vue 128³), atteint les critères internes pré-enregistrés
+  (AP moyenne 0,5478 ± 0,0059 ≥ 0,5000 ; ΔAP +0,0750 ± 0,0201 ≥ +0,0200) sur la
+  même validation interne PHerc1667 ; 3 poids R4.2 vérifiés. R4.1 reste partiel
+  2/3 (exploratoire, sans poids, sans promotion). L'évaluation externe zéro-shot
+  PHerc0841 donne ΔAP +0,0235 [0,0081 ; 0,0401] et ΔAUROC +0,0136
+  [−0,0006 ; +0,0278] vs R4.0 ; la décision pré-enregistrée est
+  **NOT_ESTABLISHED** (IC95 ΔAUROC inclut 0) : aucun gain externe revendiqué.
+  Le texte du formulaire reste centré sur R4.0/R4.2 interne et ne surrevendique
+  pas PHerc0841.
 - Il est **publiable tôt** : les poids finaux R4.0 sont prêts ; ne pas attendre
   R4.1 pour publier une première version conforme. Si R4.1 confirme un gain, une
   mise à jour ou une soumission ultérieure pourra l'ajouter proprement.
@@ -67,7 +81,7 @@ avec poids ouverts et validation interne PHerc1667**, pas d'un outil d'audit.
 ## 2. Publications effectuées le 16/12/2026 (commandes de référence)
 
 ```bash
-cd G:/Papyrus/vesuvius-progress-2026-island1-r4
+cd <public-repo-clone>
 python repro/verify_release.py
 python repro/smoke_weights_cpu.py --weights-dir weights
 
@@ -91,7 +105,7 @@ publié. Vérifier que les liens de téléchargement dans `README.md` et
 ### Release `v1.0.1` (ajouts post-`v1.0.0`, poids identiques)
 
 ```bash
-cd G:/Papyrus/vesuvius-progress-2026-island1-r4
+cd <public-repo-clone>
 python repro/verify_release.py
 git add -A
 git commit -m "Publish post-v1.0.0 follow-ups: qualitative example, 3-seed ensemble, negative tests and docs"
@@ -119,10 +133,13 @@ contribution en 4 points, puis accord aux Terms and Conditions.
 
 **Source unique du texte exact :** `FINAL_SUBMISSION_DOSSIER.md`, section 3
 (libellés exacts, blocs URL et Contribution à coller mot pour mot, et checklist).
-Ce texte décrit le cœur public R4.0 (poids `v1.0.0`, toujours identiques dans
-`v1.0.1`) ; les suivis publiés dans `v1.0.1` (exemple qualitatif, évaluation de
-l'ensemble, tests négatifs) sont documentés séparément sans être surrevendiqués
-dans le formulaire.
+Le texte principal décrit le cœur public R4.0 (`v1.0.0`, toujours identiques dans
+`v1.0.1`) ; la section 3 contient aussi les **blocs v1.1.0 utilisables pour la
+soumission, la publication effective du 21/12/2026 UTC et la vérification de
+`v1.1.0` étant faites** (R4.2,
+R4.1 partiel non revendiqué, PHerc0841 `NOT_ESTABLISHED`). Les suivis déjà
+publiés dans `v1.0.1` (exemple qualitatif, évaluation de l'ensemble, tests
+négatifs) sont documentés séparément sans être surrevendiqués dans le formulaire.
 
 ## 4. Contrôles finaux avant soumission (lecture seule)
 

@@ -1,0 +1,98 @@
+{
+  "schema": "r4-2-config-public-v1",
+  "registered_at_utc": "2026-12-17T01:52:09Z",
+  "status": "PREREGISTERED_COMPLETED_3SEED",
+  "description": "R4.2 long fine-tune from R4.0 teacher weights on the frozen PHerc1667 seed-only split: warmup + cosine cooldown, batch 4, max_queries 8192, 5-class auxiliary head focused on verso_fibre, view_side 128.",
+  "sanitized_extract": true,
+  "sanitized_extract_note": "Sanitized extract prepared for the public release; config_sha256 is the SHA-256 of the original pre-registered private config, not of this sanitized file.",
+  "config_sha256": "5760d43b0616034a906fdba8234274887ddd797b4d341b9baceb6a7577839345",
+  "constraints": {
+    "no_launch_while_r4_1_running": true,
+    "forbidden_path_parts": ["PHerc0139", "PHercParis4", "Paris4", "holdout"],
+    "validation_scope": "PHerc1667 internal validation only (seed-only); not holdout, not cross-scroll",
+    "public_output": "aggregates only (no raw points, labels, coordinates or per-point scores)",
+    "no_submission": true
+  },
+  "data": {
+    "train_val_mode": "r4.0",
+    "scroll": "PHerc1667",
+    "url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr",
+    "spacing_um": 2.399,
+    "split_sha256": "5cc98c0de7af76fcb113c55344efd0d8273d3af345ecf56e1a9bb782e866ca3f",
+    "labels_sha256": "098b0d98e6b652981e8cdae2795c5b75bc110f7a241aed88d0797204790b4a35",
+    "split_report_counts": {"train_rows": 5081, "train_points": 776978, "val_rows": 1119, "val_points": 158385},
+    "batch_size": 4,
+    "batch_size_options": [4, 8],
+    "max_queries": 8192,
+    "view_side": 128,
+    "standardization": "view",
+    "augment": true,
+    "ink_anchor_share": 0.5
+  },
+  "optimization": {
+    "updates": 8000,
+    "learning_rate": 0.0003,
+    "lr_schedule": "warmup_cosine",
+    "scheduler_description": "linear warmup over warmup_updates then cosine cooldown to min_lr_ratio * learning_rate",
+    "warmup_updates": 320,
+    "min_lr_ratio": 0.05,
+    "checkpoint_every": 500,
+    "audit_every": 100,
+    "max_attempts": 3,
+    "vram_limit_gb": 15.0
+  },
+  "auxiliary_head": {
+    "enabled": true,
+    "kind": "linear_multiclass",
+    "in_features": 48,
+    "num_classes": 5,
+    "classes": ["ink", "no_ink", "verso", "verso_fibre", "air"],
+    "loss": "cross_entropy",
+    "loss_weight": 0.3,
+    "class_weights": [0.20, 0.20, 0.15, 0.35, 0.10],
+    "outside_stos": true
+  },
+  "init": {
+    "default_arm": "r4_0",
+    "weights_key": "teacher",
+    "arms": {
+      "r4_0": {
+        "description": "Primary arm: fine-tune each R4.2 seed from the same-seed R4.0 teacher weights (checkpoint-2000).",
+        "data_mode": "r4.0",
+        "seeds": [13, 27, 42],
+        "weights_key": "teacher",
+        "source_reference": {"mode": "r4.0", "updates": 2000, "view_side": 96, "data": "PHerc1667 seed-only"}
+      },
+      "r4_1": {
+        "description": "Secondary arm B: init from R4.1 seed 13 teacher, seed 13 only; not launched or reported in v1.1.0.",
+        "data_mode": "r4.0",
+        "seeds": [13],
+        "weights_key": "teacher",
+        "source_reference": {"mode": "r4.1", "updates": 2000, "view_side": 96, "data": "PHerc1667 seed+grown"}
+      }
+    }
+  },
+  "seeds": [13, 27, 42],
+  "validation": {
+    "partition": "validation",
+    "scroll": "PHerc1667",
+    "seed_only": true,
+    "patch_side": 128,
+    "weights": "teacher",
+    "bootstrap_draws": 1000,
+    "bootstrap_seed": 13,
+    "tiles_total": 1891,
+    "points_total": 158385,
+    "positive_points": 63249,
+    "negative_points": 95136
+  },
+  "pre_registered_success_criteria_3seed_mean": {
+    "average_precision_min": 0.5,
+    "delta_average_precision_vs_r4_0_mean_min": 0.02,
+    "r4_0_mean_average_precision": 0.4727650209719041
+  },
+  "interim_gate_after_seed_13": {
+    "continue_if": "AP >= 0.4765 OR F0.5@0.5 >= 0.5018",
+    "otherwise": "PIPELINE_STOPPED_INTERIM_GATE"
+  }
+}

@@ -16,7 +16,7 @@ per-point predictions are included.
 | `export_training_coordinates.py` | Read-only audit export of exact R4.0 seed training coordinates (not redistributed here). |
 | `r4_updates_audit.py` | Audit of 2,000-row `updates.jsonl`, resume boundaries and effective training time reconstruction. |
 | `aggregate_r4_results.py` | Fail-closed R4.0 3-seed aggregation (schemas `v1`/`v2`). |
-| `aggregate_r4_1_results.py` | Strict R4.1 3-seed aggregation (seed+grown; not reported in this release). |
+| `aggregate_r4_1_results.py` | Strict R4.1 3-seed aggregation (seed+grown); v1.1.0 reports only the partial 2/3 exploratory aggregate, no R4.1 weights. |
 | `r4_sensitivity_eval.py` | Secondary patch-size sensitivity (`top_ink` and `stratified` selection rules). |
 | `compare_r4_1_vs_r4_0.py` | Pre-registered CPU comparison R4.1 vs R4.0 with paired-bootstrap linkage. |
 | `r4_paired_block_bootstrap.py` | CPU paired spatial block bootstrap; `--score` GPU cache builder (refuses until `PIPELINE_DONE`). |
@@ -32,10 +32,12 @@ files are governed by the Vesuvius Challenge data terms and are **not** included
 - split JSON SHA-256 `5cc98c0d…` (core `5e055c9a…`)
 - source labels SHA-256 `098b0d98…` (PHerc1667-only derived `388329f1…`)
 
-`split_guard.py` currently defaults to the private worktree root `G:/Papyrus`.
-For another machine, update `ROOT`, `SPLIT_PATH`, `MANIFEST_PATH`, `LABELS_PATH`,
-`PHERC1667_LABELS_PATH` and `PHERC1667_LABELS_META_PATH` in `split_guard.py` (or
-mount the governed data at those paths). `train_r4_3d.py` also accepts
+`split_guard.py` currently defaults to the private worktree root `G:/Papyrus`
+(a legacy local path inherited from the v1.0.1 source snapshot; it is not a
+release requirement). For another machine, update `ROOT`, `SPLIT_PATH`,
+`MANIFEST_PATH`, `LABELS_PATH`, `PHERC1667_LABELS_PATH` and
+`PHERC1667_LABELS_META_PATH` in `split_guard.py` (or mount the governed data at
+those paths). `train_r4_3d.py` also accepts
 `--split-json` and `--labels`. `make_pherc1667_labels.py` and
 `export_training_coordinates.py` have their own path constants at the top of the
 file.
@@ -147,9 +149,10 @@ python repro/test_eval_ensemble_validation.py
 
 The public package adds, outside this source snapshot:
 
-- `repro/export_teacher_weights.py` — compact inference-only EMA teacher export.
+- `repro/export_teacher_weights.py` — compact inference-only EMA teacher export
+  for R4.0 (update 2000, view 96) and R4.2 (update 8000, view 128).
 - `repro/smoke_weights_cpu.py` — strict CPU weight load, synthetic forward and
-  optional bitwise source-checkpoint equivalence check.
+  optional bitwise source-checkpoint equivalence check for all six weights.
 - `repro/build_results.py` — sanitized public JSON builder from private frozen
   results (maintainer use; reads original validation files read-only).
 - `repro/build_figures.py` — aggregate-only SVG generator from public JSON.

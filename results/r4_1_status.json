@@ -1,11 +1,25 @@
 {
-  "schema": "r4-1-status-public-v1",
-  "as_of_utc": "2026-12-16T14:52:24Z",
-  "status": "NOT_REPORTED_IN_THIS_RELEASE",
-  "reported_in_metrics": false,
-  "note": "R4.1 (seed + grown) is a pre-registered follow-up. It was not complete when this R4.0 release snapshot was built, so no R4.1 score or comparison is claimed here. See the source R4_1_PLAN.md for the frozen protocol.",
-  "observed_backend_pipeline_status": "RUNNING seed=13 attempt=1 fresh",
-  "observed_seed13_update_rows": 404,
+  "schema": "r4-1-status-public-v2",
+  "as_of_utc": "2026-12-20T14:42:33Z",
+  "status": "PARTIAL_2_OF_3_NOT_CLAIMED",
+  "reported_in_metrics": true,
+  "promotion_claimed": false,
+  "included_as": "exploratory partial aggregate only",
+  "seeds_planned": [
+    13,
+    27,
+    42
+  ],
+  "seeds_completed": [
+    13,
+    27
+  ],
+  "seeds_not_launched": [
+    42
+  ],
+  "weights_published": false,
+  "note": "R4.1 (seed + grown) is a pre-registered follow-up. Only seeds 13 and 27 completed; seed 42 was not launched. The pre-registered 3-seed promotion rule cannot be executed and no R4.1 weight or improvement is claimed. The 2-seed mean is exploratory only.",
   "pherc0139_evaluated": false,
-  "holdout_evaluated": false
+  "holdout_evaluated": false,
+  "paris4_accessed": false
 }

@@ -1,0 +1,88 @@
+{
+  "schema": "r4-1-partial-summary-public-v1",
+  "status": "PARTIAL_2_OF_3_NOT_CLAIMED",
+  "generated_at_utc": "2026-12-20T14:42:33Z",
+  "source_scope": "PHerc1667 frozen internal validation; seed+grown training; 2 of 3 seeds only",
+  "seeds_planned": [
+    13,
+    27,
+    42
+  ],
+  "seeds_completed": [
+    13,
+    27
+  ],
+  "seeds_not_launched": [
+    42
+  ],
+  "tiles": 1891,
+  "points": 158385,
+  "positive_points": 63249,
+  "negative_points": 95136,
+  "per_seed": {
+    "13": {
+      "status": "EVAL_PASS",
+      "average_precision": 0.47419886054044824,
+      "average_precision_ci95": [
+        0.40319097769930784,
+        0.5423628441885627
+      ],
+      "best_f0_5": 0.5049876086572855,
+      "best_f0_5_ci95": [
+        0.4458291532671189,
+        0.5609016190923565
+      ],
+      "best_f0_5_threshold": 0.5291101932525635,
+      "f0_5_at_0_5": 0.5020057097942461,
+      "delta_ap_vs_r4_0_same_seed": 0.01771178495388742
+    },
+    "27": {
+      "status": "EVAL_PASS",
+      "average_precision": 0.5160481952432456,
+      "average_precision_ci95": [
+        0.44217970238776166,
+        0.5817143973362272
+      ],
+      "best_f0_5": 0.5137610954359735,
+      "best_f0_5_ci95": [
+        0.45229029864036074,
+        0.5701456996005924
+      ],
+      "best_f0_5_threshold": 0.508291482925415,
+      "f0_5_at_0_5": 0.5127258412629464,
+      "delta_ap_vs_r4_0_same_seed": 0.03141992841076091
+    }
+  },
+  "two_seed_mean_exploratory": {
+    "average_precision": {
+      "mean": 0.49512352789184694,
+      "std_sample": 0.029591948356493546
+    },
+    "best_f0_5": {
+      "mean": 0.5093743520466295,
+      "std_sample": 0.006203791995860764
+    },
+    "f0_5_at_0_5": {
+      "mean": 0.5073657755285963,
+      "std_sample": 0.007580277656729301
+    },
+    "mean_delta_ap_vs_r4_0_same_seeds": 0.024565856682324166
+  },
+  "limits": [
+    "2 of 3 seeds only; seed 42 not launched",
+    "pre-registered 3-seed promotion rule not executable; no paired bootstrap comparison claimed",
+    "no R4.1 weights exported or published",
+    "exploratory only; no promotion or improvement claim"
+  ],
+  "governance": {
+    "pherc0139_evaluated": false,
+    "holdout_evaluated": false,
+    "paris4_accessed": false,
+    "raw_scans_redistributed": false,
+    "labels_redistributed": false,
+    "coordinates_redistributed": false,
+    "per_point_scores_redistributed": false,
+    "readable_text_claimed": false,
+    "prize_outcome_claimed": false
+  }
+}

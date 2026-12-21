@@ -1,0 +1,57 @@
+{
+  "schema": "external-eval-fragments-2d-diagnostic-public-v1",
+  "status": "FRAGMENTS_FALLBACK_DIAGNOSTIC_ONLY",
+  "generated_at_utc": "2026-12-17T16:10:00Z",
+  "dataset": "public 2D exposed-surface fragments: PHercParis2Fr47, PHercParis2Fr143",
+  "note": "Diagnostic only; 2D exposed-surface fragments are not directly comparable to the 3D CT model on intact volumes and are not a substitute for PHerc0841. Not holdout; no primary decision; no tuning on fragment labels.",
+  "counts": {"points": 294912, "positive_points": 78718, "prevalence": 0.2669, "segments": 2, "windows": 18},
+  "bootstrap": {"draws": 1000, "seed": 13, "block_side_vox": 155, "block_side_mm": 0.502, "n_blocks": 35},
+  "metrics": {
+    "baseline_ph1667_prevalence_constant": {
+      "average_precision": 0.2669, "auroc": 0.5, "f0_5_at_0_5": 0.0, "best_f0_5_diagnostic": 0.3128,
+      "ece_foreground": 0.1324, "brier": 0.2132, "log_loss": 0.6187
+    },
+    "reference_2d_mean65_v1": {
+      "average_precision": 0.3317, "auroc": 0.5457, "f0_5_at_0_5": 0.3394, "best_f0_5_diagnostic": 0.3396,
+      "ece_foreground": 0.1976, "brier": 0.2505, "log_loss": 0.8369
+    },
+    "candidate_2d_ph1667_logreg_v1": {
+      "average_precision": 0.3783, "auroc": 0.6248, "f0_5_at_0_5": 0.3646, "best_f0_5_diagnostic": 0.3884,
+      "ece_foreground": 0.2037, "brier": 0.2295, "log_loss": 0.6509
+    },
+    "candidate_2d_ph1667_logreg_v2": {
+      "average_precision": 0.3783, "auroc": 0.6248, "f0_5_at_0_5": 0.3119, "best_f0_5_diagnostic": 0.3884,
+      "ece_foreground": 0.1324, "brier": 0.2055, "log_loss": 0.6009
+    }
+  },
+  "v2_vs_constant_paired_bootstrap": {
+    "delta_average_precision": 0.1114, "delta_average_precision_ci95": [0.0213, 0.228],
+    "delta_auroc": 0.1248, "delta_auroc_ci95": [0.0335, 0.2086],
+    "delta_f0_5_at_0_5": 0.3119, "delta_f0_5_at_0_5_ci95": [0.1659, 0.4439],
+    "delta_ece_foreground": -0.0, "delta_ece_foreground_ci95": [-0.0142, 0.0348]
+  },
+  "v2_vs_v1_notes": {
+    "recalibration": "Label-free logit offset using unlabeled score distribution and fixed PHerc1667 prior 0.39933705843356376; no fragment labels.",
+    "delta_ece_foreground": -0.0713, "delta_ece_foreground_ci95": [-0.0721, -0.0541],
+    "delta_f0_5_at_0_5": -0.0528, "delta_f0_5_at_0_5_ci95": [-0.1312, 0.0284],
+    "fraction_predicted_positive_at_0_5": 0.069
+  },
+  "limits": [
+    "diagnostic only; no primary decision",
+    "2D exposed-surface fragments, not directly comparable to 3D CT model on intact volumes",
+    "not a substitute for PHerc0841",
+    "no tuning on fragment labels"
+  ],
+  "governance": {
+    "pherc0139_evaluated": false,
+    "holdout_evaluated": false,
+    "paris4_accessed": false,
+    "raw_scans_redistributed": false,
+    "labels_redistributed": false,
+    "coordinates_redistributed": false,
+    "per_point_scores_redistributed": false,
+    "external_training_or_tuning": false,
+    "readable_text_claimed": false,
+    "prize_outcome_claimed": false
+  }
+}

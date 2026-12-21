@@ -3,6 +3,8 @@
 
 Run after any intentional file change, then run ``repro/verify_release.py``.
 Excludes .git, __pycache__, *.pyc and *.partial.
+Fail-closed: refuses to rewrite MANIFEST.json once publication_status starts
+with PUBLISHED (use --force-restage only for an explicit re-staging).
 """
 from __future__ import annotations
 
@@ -21,7 +23,7 @@ EXCLUDE_DIRS = {".git", "__pycache__", ".pytest_cache"}
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
-    with path.open("rb") as handle:
+    with Path(path).open("rb") as handle:
         for block in iter(lambda: handle.read(8 * 1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
@@ -41,7 +43,16 @@ def package_files() -> list[Path]:
     return sorted(files, key=lambda p: p.relative_to(ROOT).as_posix())
 
 
+def read_json(rel: str) -> dict[str, Any]:
+    path = ROOT / rel
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
 def main() -> int:
+    existing = read_json("MANIFEST.json")
+    if str(existing.get("publication_status", "")).startswith("PUBLISHED") and "--force-restage" not in sys.argv:
+        print("REFUS: MANIFEST.json est publié; ne pas le réécrire en staging (--force-restage pour forcer)", file=sys.stderr)
+        return 2
     files = package_files()
     entries: list[dict[str, Any]] = []
     for path in files:
@@ -50,20 +61,27 @@ def main() -> int:
             "bytes": int(path.stat().st_size),
             "sha256": sha256_file(path),
         })
-    summary_path = ROOT / "results" / "r4_0_3seed_summary.json"
-    summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
-    verification_path = ROOT / "results" / "weights_verification.json"
-    verification = json.loads(verification_path.read_text(encoding="utf-8")) if verification_path.is_file() else {}
+    summary = read_json("results/r4_0_3seed_summary.json")
+    r42 = read_json("results/r4_2_3seed_summary.json")
+    verification = read_json("results/weights_verification.json")
+    external = read_json("results/external_eval_pherc0841.json")
+    r41_status = read_json("results/r4_1_status.json")
     manifest: dict[str, Any] = {
         "schema": "vesuvius-progress-island1-r4-release-v1",
-        "status": "R4_0_PUBLIC_RELEASE_READY",
+        "status": "PROGRESS_PRIZE_V1_1_0_STAGING_READY",
         "package": "vesuvius-progress-2026-island1-r4",
         "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "publication_status": "published on GitHub (toskaman/vesuvius-progress-2026-island1-r4, release v1.0.1 with post-v1.0.0 additions; R4.0 weights unchanged from v1.0.0); prize form not submitted",
-        "public_release_commit": "b86fd26e03bcc9cf22ac8c5e275d7d0a0485e10c",
-        "public_release_tag": "v1.0.1",
-        "weights_release_tag": "v1.0.0",
-        "local_working_tree_status": "post-v1.0.0 additions published in release v1.0.1 (qualitative example, 3-seed ensemble evaluation, negative cheap-improvement tests and a negative surface 3D->2D variant test; nothing adopted); R4.0 weights unchanged from v1.0.0 (b86fd26)",
+        "publication_status": "STAGING_VERIFIED_NOT_PUSHED_NOT_PUBLISHED",
+        "public_release_commit": None,
+        "public_release_tag": "v1.1.0",
+        "weights_release_tag": "v1.1.0",
+        "previous_public_release_tag": "v1.0.1",
+        "previous_weights_release_tag": "v1.0.0",
+        "local_working_tree_status": (
+            "private staging for v1.1.0: R4.0 weights unchanged; R4.2 3-seed success and "
+            "weights added; R4.1 partial 2/3 reported as exploratory only; pre-registered "
+            "PHerc0841 zero-shot decision recorded; not pushed and not published"
+        ),
         "environment": {
             "python": platform.python_version(),
             "platform": platform.platform(),
@@ -76,24 +94,35 @@ def main() -> int:
             "underlying_vesuvius_data_not_redistributed": "CC BY-NC 4.0",
         },
         "headline": {
-            "model": "R4.0 seed-only 3D ink detector, 3 seeds (13, 27, 42)",
-            "validation": "internal PHerc1667 validation only; not a holdout",
+            "model": "R4.2 pre-registered fine-tune, 3 seeds (13, 27, 42) on PHerc1667 seed-only internal validation; R4.0 baseline unchanged and still included",
+            "validation": "internal PHerc1667 validation only; not a holdout, not cross-scroll",
             "tiles": 1891,
             "points": 158385,
-            "average_precision_mean": 0.4727650209719041,
-            "average_precision_std_sample": 0.014580769530630788,
-            "best_f0_5_mean": 0.4980721825860885,
-            "best_f0_5_std_sample": 0.014421580340655833,
-            "f0_5_at_0_5_mean": 0.4930155819181395,
-            "f0_5_at_0_5_std_sample": 0.009724467420119112,
+            "r4_0_average_precision_mean": summary.get("aggregate", {}).get("average_precision", {}).get("mean"),
+            "r4_0_average_precision_std_sample": summary.get("aggregate", {}).get("average_precision", {}).get("std_sample"),
+            "r4_2_average_precision_mean": r42.get("aggregate", {}).get("average_precision", {}).get("mean"),
+            "r4_2_average_precision_std_sample": r42.get("aggregate", {}).get("average_precision", {}).get("std_sample"),
+            "r4_2_best_f0_5_mean": r42.get("aggregate", {}).get("best_f0_5", {}).get("mean"),
+            "r4_2_f0_5_at_0_5_mean": r42.get("aggregate", {}).get("f0_5_at_0_5", {}).get("mean"),
+            "r4_2_delta_ap_vs_r4_0_mean": r42.get("aggregate", {}).get("delta_ap_vs_r4_0_same_seed", {}).get("mean"),
+            "r4_2_pre_registered_verdict": r42.get("pre_registered_success", {}).get("verdict"),
+            "external_eval_pherc0841_decision": external.get("decision", {}).get("status"),
         },
-        "r4_1_reported": False,
+        "r4_1_reported": True,
+        "r4_1_status": r41_status.get("status"),
+        "r4_1_promotion_claimed": False,
+        "r4_2_released": True,
+        "weights_released": ["r4_0_seed13_teacher.pt", "r4_0_seed27_teacher.pt", "r4_0_seed42_teacher.pt", "r4_2_seed13_teacher.pt", "r4_2_seed27_teacher.pt", "r4_2_seed42_teacher.pt"],
         "governance": {
             "pherc0139_evaluated": False,
             "holdout_evaluated": False,
             "paris4_accessed": False,
             "raw_scans_redistributed": False,
             "labels_redistributed": False,
+            "coordinates_redistributed": False,
+            "per_point_scores_redistributed": False,
+            "readable_text_claimed": False,
+            "prize_outcome_claimed": False,
         },
         "weights_verified": verification.get("status") == "WEIGHTS_VERIFICATION_PASS",
         "files": entries,

@@ -1,9 +1,12 @@
 # Technical report — Island 1 R4.0: direct 3D ink detection baseline
 
-**Package:** `vesuvius-progress-2026-island1-r4`, public releases on GitHub
-(v1.0.0 weights and v1.0.1 post-v1.0.0 additions with identical weights,
-2026-12-16) prepared for the December 2026 Progress Prizes.
-Not yet submitted to the official prize form. **R4.1 is not reported here.**
+**Package:** `vesuvius-progress-2026-island1-r4`. Public releases on GitHub:
+v1.0.0 weights and v1.0.1 post-v1.0.0 additions with identical R4.0 weights
+(2026-12-16). **v1.1.0 is published (2026-12-21 UTC)** and adds R4.2 successful
+internal follow-up + weights, the R4.1 partial 2/3 exploratory status, and the
+pre-registered PHerc0841 external evaluation (decision **NOT_ESTABLISHED**).
+Six weight assets are attached to release v1.1.0. The official prize form is
+submitted manually by the author.
 
 ## 1. Problem and scope
 
@@ -55,8 +58,8 @@ Public volume URL (not redistributed; recorded in `results/r4_0_config.json`):
 - Training: PHerc1667 seed-only, 2,000 updates, batch size 4, AdamW-family
   optimizer with `lr=3e-4`, `beta2=0.99`, `weight_decay=0.04`, EMA teacher
   momentum 0.994, augmentation on, `workers=0`.
-- Seeds: 13, 27, 42. R4.1 (seed + grown, pre-registered) is not complete at
-  this snapshot and is not included in any number below.
+- Seeds: 13, 27, 42. R4.1 (seed + grown) is only 2/3 complete (seeds 13/27;
+  seed 42 not launched) and is reported strictly as exploratory only (`LIM-18`).
 
 R4.0 checkpoints were saved every 250 updates; the reported weights are the final
 EMA teachers at update 2,000. They were exported to compact inference-only files
@@ -260,12 +263,77 @@ weight, headline metric or R4.1/R4.0 file was changed.**
   architectures, more tiles or auxiliary sparse train-point labels were not
   tested.
 
-### 5.7 R4.1 pre-registered follow-up
+### 5.7 R4.1 partial follow-up (exploratory only)
 
-The R4.1 protocol adds frozen grown PHerc1667 rows to training and pre-registers
-a paired spatial block-bootstrap comparison on the same validation points. At
-this release snapshot R4.1 is still running; **no R4.1 score, gain or verdict is
-claimed**. `results/r4_1_status.json` records this explicitly.
+The R4.1 protocol adds frozen grown PHerc1667 rows to training. Only seeds 13
+and 27 completed; seed 42 was not launched. Per-seed AP is 0.4742 (seed 13) and
+0.5160 (seed 27), with marginal CIs [0.4032; 0.5424] and [0.4422; 0.5817]. The
+2-seed exploratory mean is AP 0.4951 ± 0.0296, best F0.5 0.5094 ± 0.0062,
+F0.5@0.5 0.5074 ± 0.0076. **No 3-seed promotion rule can be executed, no paired
+bootstrap promotion comparison is claimed, and no R4.1 weights are published.**
+`results/r4_1_status.json` and `results/r4_1_partial_summary.json` record this.
+
+### 5.8 R4.2 pre-registered 3-seed fine-tune (v1.1.0)
+
+R4.2 fine-tunes from same-seed R4.0 teacher checkpoints for 8,000 updates
+(batch 4, `max_queries` 8,192, view 128³, linear warmup 320 updates then cosine
+cooldown to 0.05×lr, auxiliary 5-class head weight 0.3 outside `stos`) on the
+unchanged frozen PHerc1667 seed-only split. Validation uses the same 1,891
+tiles / 158,385 points (63,249 ink / 95,136 background), patch 128 vox. All
+three seeds reached `EVAL_PASS`.
+
+| Seed | AP (95 % CI) | Best F0.5 (95 % CI) | F0.5@0.5 | Best threshold | ΔAP vs R4.0 same seed |
+|---:|---:|---:|---:|---:|---:|
+| 13 | 0.5545 [0.4815; 0.6166] | 0.5389 [0.4807; 0.5912] | 0.5294 | 0.5711 | +0.0980 |
+| 27 | 0.5456 [0.4724; 0.6125] | 0.5361 [0.4773; 0.5894] | 0.5295 | 0.5460 | +0.0609 |
+| 42 | 0.5433 [0.4745; 0.6052] | 0.5315 [0.4770; 0.5839] | 0.5281 | 0.5512 | +0.0661 |
+| **Mean ± sample std** | **0.5478 ± 0.0059** | **0.5355 ± 0.0037** | **0.5290 ± 0.0008** | — | **+0.0750 ± 0.0201** |
+
+The pre-registered success criterion — mean AP ≥ 0.5000 and mean ΔAP vs R4.0
+(0.4728) ≥ +0.0200 — is met. Three R4.2 teacher weights were exported
+(102,414,092 bytes each; 319/319 tensors bitwise equal to source; all six weights
+pass the synthetic CPU forward smoke test and the seed-13 forward output of each
+model version is compared to the source; SHA-256 in `weights/README.md` and
+`results/weights_verification.json`). These results remain internal single-scroll
+validation (`LIM-19`). The secondary arm B was not launched and is not reported.
+
+### 5.9 Clean zero-shot PHerc0841 external evaluation (pre-registered)
+
+PHerc0841 (3 public segments, 9 label-only windows selected before any model
+score, 588,976 supervised points, prevalence 0.2733, CT 2.403 µm) was scored
+zero-shot by the three R4.0 baselines and three R4.2 candidates, with no training
+or threshold/window tuning on external data. Fixed threshold 0.5; 1,000 paired
+spatial block-bootstrap draws (seed 13, 1 mm blocks = 417 vox, 132 blocks).
+
+| Model (pooled) | AP | AUROC | F0.5@0.5 | Best F0.5 (diag.) | ECE foreground |
+|---|---:|---:|---:|---:|---:|
+| R4.0 baseline ensemble | 0.2790 | 0.4982 | 0.2699 | 0.3201 | 0.1892 |
+| R4.2 candidate ensemble | 0.3025 | 0.5118 | 0.2752 | 0.3198 | 0.1752 |
+| Δ (R4.2 − R4.0) | +0.0235 [0.0081; 0.0401] | +0.0136 [−0.0006; +0.0278] | +0.0053 [−0.0199; +0.0295] | −0.0003 | −0.0139 |
+
+Per-segment AP (R4.0 → R4.2): `w00` 0.2099 → 0.2169, `ag144` 0.3660 → 0.4199,
+`ag174` 0.2454 → 0.2494 (3/3 positive ΔAP point estimates). Candidate seeds AP:
+0.2953 / 0.2963 / 0.3046; baseline seeds 0.2798 / 0.2782 / 0.2736; negative
+control shuffled AP 0.2735, AUROC 0.5002. Four of five pre-registered criteria
+pass, but the pooled ΔAUROC 95 % CI lower bound is −0.0006 (not > 0). Decision:
+**NOT_ESTABLISHED**; no external gain is claimed, only descriptive metrics.
+R4.0 was near chance on PHerc0841 (`LIM-20`); even a hypothetical `SUPPORTED`
+would not prove absolute external usefulness. Aggregate-only JSON:
+`results/external_eval_pherc0841.json`; figure:
+`results/figures/external_eval_summary.svg`.
+
+### 5.10 R4.0 PHerc0841 diagnostics and 2D fragments fallback
+
+R4.0 PHerc0841 diagnostics: 18.5 % of scores < 0.05 with near-prior positive rate
+(27.4 %), seed pairwise Pearson correlations 0.90–0.94, label→point median step
+3.96–4.003 vox vs expected 4.0, cache alignment bit-exact, negative control
+AUROC 0.4996. No cache/alignment/spacing defect detected; CT orientation /
+preparation and the “air response” hypothesis remain untested risks
+(`results/external_eval_pherc0841_r4_0_diagnostics.json`). The 2D fragments
+fallback (2 fragments, 18 windows, 294,912 points) is diagnostic only: v1
+logistic model AP 0.3783 / AUROC 0.6248 / F0.5@0.5 0.3646, v2 label-free
+recalibrated AP 0.3783 / AUROC 0.6248 / F0.5@0.5 0.3119 / ECE 0.1324; not
+comparable to 3D CT and not a substitute for PHerc0841 (`LIM-21`).
 
 ## 6. Reproducibility
 
@@ -278,11 +346,13 @@ python repro/build_figures.py
 ```
 
 Weight smoke test environment: Python 3.14.4, PyTorch 2.11.0 (CPU), NumPy 2.4.4,
-Windows; synthetic input shape 1×96×96×96 with invalid padding, deterministic seed
-13. Tested by the package author; all 3 seeds loaded strictly and produced finite
-[1, 48, 24, 24, 24] feature fields. Source-equivalence mode additionally verified
-all 319 tensors per seed against the private full checkpoints and seed-13 forward
-equality; recorded in `results/weights_verification.json`.
+Windows; synthetic input with invalid padding, deterministic seed 13. Tested by
+the package author; all six weights loaded strictly and produced finite feature
+fields: R4.0 (96³ input) outputs `[1, 48, 24, 24, 24]` and R4.2 (128³ input)
+outputs `[1, 48, 32, 32, 32]`, with 319 tensors each. Source-equivalence mode
+additionally verified all 319 tensors per weight against the private full
+checkpoints and seed-13 forward equality for each model version; recorded in
+`results/weights_verification.json`.
 
 Full data-dependent training/evaluation entry points and source layout are in
 `code/experiments/island1/README_REPRODUCTION.md`. Raw CT scans, label files,
@@ -331,11 +401,13 @@ papyrus-negative separation and no calibration claim; post-v1.0.0 cheap
 improvement tests of mirror TTA, label smoothing, Dice+BCE and larger view
 context were negative or negligible and nothing was adopted (`LIM-16`); the
 post-v1.0.0 surface 3D→2D depth-aggregated variant was clearly negative and
-rejected (`LIM-17`); the public `stos`
-checkpoint saw PHerc1667 validation labels, so no clean external baseline
-comparison is claimed; R4.1 not reported; only three seeds; full retraining is
-not exercised by the offline checks; dataset terms restrict redistribution; no
-prize outcome is guaranteed or claimed.
+rejected (`LIM-17`); the public `stos` checkpoint saw PHerc1667 validation
+labels, so no clean comparison to it is claimed; R4.1 is partial 2/3 only
+(`LIM-18`); R4.2 meets its pre-registered internal criterion (`LIM-19`) but the
+PHerc0841 external decision is `NOT_ESTABLISHED` (`LIM-20`); the 2D fragments
+fallback is diagnostic only (`LIM-21`); only three seeds per arm; full retraining
+is not exercised by the offline checks; dataset terms restrict redistribution;
+no readable-text or prize outcome is guaranteed or claimed (`LIM-22`).
 
 ## 8. Licensing
 

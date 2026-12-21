@@ -1,13 +1,23 @@
-# Vesuvius Progress Prizes — Island 1: R4.0 3D ink detector (seed-only baseline, 3 seeds)
+# Vesuvius Progress Prizes — Island 1: R4.0 baseline and R4.2 3-seed follow-up
 
-**Status of this package:** published on GitHub on 2026-12-16 as
-[`toskaman/vesuvius-progress-2026-island1-r4`](https://github.com/toskaman/vesuvius-progress-2026-island1-r4),
-with the three weight files in
-[release v1.0.1](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.1)
-(identical to the original [release v1.0.0](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.0) weights),
-for the December 2026 Vesuvius Challenge **Progress Prizes**. The official prize
-form has **not** been submitted yet; see `SUBMISSION_GUIDE.md`.
-The R4.1 (seed + grown) follow-up is **not complete and not reported here**.
+**Status of this package:** **v1.1.0 is the current public release** (published
+2026-12-21 UTC), prepared for the December 2026 Vesuvius Challenge **Progress
+Prizes**. The public repository
+[`toskaman/vesuvius-progress-2026-island1-r4`](https://github.com/toskaman/vesuvius-progress-2026-island1-r4)
+is at tag [`v1.1.0`](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.1.0)
+with six teacher weight assets: the three R4.0 weights (identical to releases
+[`v1.0.0`](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.0)
+and [`v1.0.1`](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.1))
+and the three new R4.2 weights. The official prize form is submitted manually by
+the author; see `SUBMISSION_GUIDE.md`.
+
+**v1.1.0 additions over v1.0.1:** R4.2 pre-registered 3-seed fine-tune (internal
+PHerc1667 validation) with three new verified teacher weights; the R4.1 partial
+follow-up (2 of 3 seeds only, exploratory, no weights, no promotion claim); the
+clean zero-shot PHerc0841 external evaluation of R4.2 vs R4.0 (pre-registered
+decision **NOT_ESTABLISHED**); aggregate-only R4.0 PHerc0841 diagnostics and the
+2D fragments diagnostic. The three R4.0 weights and their headline metrics are
+unchanged and remain included.
 
 **Post-v1.0.0 additions in release v1.0.1:** the single-tile qualitative example,
 the 3-seed ensemble evaluation (+ one aggregate category diagnostic), aggregate-only
@@ -19,32 +29,107 @@ unchanged from v1.0.0.
 
 This package contributes an open, reproducible **3D ink detection baseline** that
 predicts ink directly inside small 3D CT crops, with **no surface segmentation at
-inference**. It includes three trained R4.0 models (seeds 13, 27, 42), a strict
-spatial-validation report, compact inference weights, evaluation code, offline
-checks, and explicit limits.
+inference**. v1.1.0 includes six trained teacher models: three R4.0
+baselines and three R4.2 fine-tunes (seeds 13, 27, 42 each), a strict spatial
+validation report, a clean zero-shot PHerc0841 external evaluation, compact
+inference weights, evaluation code, offline checks, and explicit limits.
 
-> **Scope warning.** All scores are **internal validation on PHerc1667**, not a
-> holdout, not cross-scroll, and **not a readable-text claim**. PHerc0139 was not
-> evaluated or opened. No `PHerc. Paris. 4` data was accessed (publication
-> reservation until 2027-06-25 respected).
+> **Scope warning.** Internal metrics are **PHerc1667 internal validation**, not
+> a holdout, not cross-scroll, and **not a readable-text claim**. PHerc0841 is a
+> separate public scroll evaluated zero-shot; its pre-registered decision is
+> **`NOT_ESTABLISHED`** (no external gain claimed) and absolute performance there
+> remains near chance. PHerc0139 was not evaluated or opened. No `PHerc. Paris. 4`
+> data was accessed (publication reservation until 2027-06-25 respected).
 
 ## At a glance
 
 | Item | Value |
 | :--- | :--- |
 | Task | Ink probability at labeled 3D voxels directly from CT |
-| Input view | 96³ voxels (0.230 mm), one CT channel + papyrus valid mask |
+| Input view | R4.0: 96³ voxels (0.230 mm); R4.2: 128³ voxels (0.307 mm); one CT channel + papyrus valid mask |
 | Evaluation crop | 128 voxels = **0.307 mm** per side (far below the separate 3D Ink Detection Prize cap of 2.5 mm = 1,042 vox) |
 | Model | 3D residual U-Net (`stos`), spacing-conditioned norms, 25,576,416 parameters |
 | Training data | PHerc1667 seed scribbles only: 5,081 rows / 776,978 points |
-| Seeds | 13, 27, 42 (2,000 updates each, batch 4, EMA teacher) |
+| R4.0 seeds | 13, 27, 42 (2,000 updates each, batch 4, view 96³, EMA teacher) |
+| R4.2 seeds | 13, 27, 42 (8,000 updates each, batch 4, view 128³, warmup+cosine, aux 5-class head, EMA teacher) |
 | Validation | PHerc1667 internal validation: 1,119 rows / 158,385 points / **1,891 tiles** |
-| Metrics | AP **0.4728 ± 0.0146**; best F0.5 **0.4981 ± 0.0144**; F0.5@0.5 **0.4930 ± 0.0097** |
+| R4.0 metrics (unchanged) | AP **0.4728 ± 0.0146**; best F0.5 **0.4981 ± 0.0144**; F0.5@0.5 **0.4930 ± 0.0097** |
+| R4.2 metrics (new) | AP **0.5478 ± 0.0059**; best F0.5 **0.5355 ± 0.0037**; F0.5@0.5 **0.5290 ± 0.0008**; ΔAP vs R4.0 **+0.0750 ± 0.0201** |
+| External PHerc0841 | R4.2 ensemble vs R4.0: ΔAP +0.0235 [0.0081; 0.0401], ΔAUROC +0.0136 [−0.0006; +0.0278], ΔF0.5@0.5 +0.0053; decision **NOT_ESTABLISHED** |
 | Bootstrap | Spatial blocks of 1,043 vox (2.502 mm), 229 blocks, 1,000 draws, seed 13 |
-| Weights | 3 compact EMA-teacher files, 97.7 MiB each, under GitHub's 100 MiB file limit |
-| Governance | Zero PHerc0139 evaluation; zero holdout; zero `PHerc. Paris. 4`; raw data not redistributed |
+| Weights | 6 compact EMA-teacher files (3 unchanged R4.0 + 3 new R4.2), 97.7 MiB each, under GitHub's 100 MiB limit |
+| Governance | Zero PHerc0139 evaluation; zero holdout; zero `PHerc. Paris. 4`; raw data not redistributed; no readable-text claim |
 
-## Real R4.0 results (PHerc1667 internal validation)
+## v1.1.0 results
+
+### R4.2 — pre-registered 3-seed fine-tune (internal PHerc1667 validation)
+
+![R4.2 internal validation summary](results/figures/r4_2_summary.svg)
+
+R4.2 fine-tunes each same-seed R4.0 teacher for 8,000 updates (batch 4,
+`max_queries` 8,192, view 128³, linear warmup 320 updates then cosine cooldown,
+5-class auxiliary head weight 0.3 outside `stos`). Validation is the unchanged
+frozen PHerc1667 internal split: 1,891 tiles / 158,385 points (63,249 ink /
+95,136 background), patch 128 vox. All three seeds reached `EVAL_PASS`.
+
+| Seed | AP (per-seed 95 % CI) | Best F0.5 (per-seed 95 % CI) | F0.5@0.5 | Best threshold | ΔAP vs R4.0 same seed |
+|---:|---:|---:|---:|---:|---:|
+| 13 | 0.5545 [0.4815; 0.6166] | 0.5389 [0.4807; 0.5912] | 0.5294 | 0.5711 | +0.0980 |
+| 27 | 0.5456 [0.4724; 0.6125] | 0.5361 [0.4773; 0.5894] | 0.5295 | 0.5460 | +0.0609 |
+| 42 | 0.5433 [0.4745; 0.6052] | 0.5315 [0.4770; 0.5839] | 0.5281 | 0.5512 | +0.0661 |
+| **Mean ± sample std** | **0.5478 ± 0.0059** | **0.5355 ± 0.0037** | **0.5290 ± 0.0008** | — | **+0.0750 ± 0.0201** |
+
+The pre-registered success criterion was mean AP ≥ 0.5000 **and** mean ΔAP vs
+R4.0 (0.4728) ≥ +0.0200. **Both criteria are met** (0.5478 and +0.0750), so the
+three R4.2 teacher weights are included in v1.1.0 after export, bitwise source
+equivalence, SHA-256 and synthetic CPU-forward checks. This remains internal
+single-scroll validation: not holdout, not cross-scroll, not readable text;
+`best F0.5` selects its threshold in-sample. The pre-registered secondary arm B
+(R4.1 seed-13 init, seed 13 only) was **not launched** and is not reported.
+
+### R4.1 partial follow-up (exploratory only; no weights)
+
+Only seeds 13 and 27 completed; seed 42 was not launched. No 3-seed promotion
+rule can be executed and **no R4.1 weight or improvement is claimed**. Per-seed
+AP is 0.4742 (seed 13) and 0.5160 (seed 27); the 2-seed mean is AP 0.4951,
+best F0.5 0.5094, F0.5@0.5 0.5074. This 2/3 aggregate is exploratory only.
+
+### Clean zero-shot PHerc0841 external evaluation (pre-registered)
+
+![PHerc0841 external evaluation](results/figures/external_eval_summary.svg)
+
+PHerc0841 is a different public scroll (3 segments, 9 label-only pre-registered
+windows, 588,976 supervised points, prevalence 0.2733, CT 2.403 µm). Zero-shot
+only: no training, threshold or window tuning on PHerc0841; decision threshold
+fixed at 0.5; 1,000 paired spatial block-bootstrap draws (1 mm blocks, 132
+blocks, seed 13). Primary comparison: R4.2 3-seed ensemble vs R4.0 3-seed
+ensemble.
+
+| Model (PHerc0841 pooled) | AP | AUROC | F0.5@0.5 | best F0.5 (diag.) | ECE foreground |
+|---|---:|---:|---:|---:|---:|
+| R4.0 baseline ensemble | 0.2790 | 0.4982 | 0.2699 | 0.3201 | 0.1892 |
+| R4.2 candidate ensemble | 0.3025 | 0.5118 | 0.2752 | 0.3198 | 0.1752 |
+| Δ (R4.2 − R4.0) [95 % CI] | **+0.0235 [0.0081; 0.0401]** | +0.0136 [−0.0006; +0.0278] | +0.0053 [−0.0199; +0.0295] | −0.0003 | −0.0139 |
+
+Per-segment AP deltas (R4.2 − R4.0): `w00` +0.0070, `ag144` +0.0539, `ag174`
++0.0040 (3/3 positive). Four of the five pre-registered criteria are met, but
+the 95 % CI lower bound of pooled ΔAUROC is **−0.0006**, not > 0. The
+pre-registered decision is therefore **`NOT_ESTABLISHED`**: no external gain is
+claimed and descriptive metrics only are reported. Even the directional AP
+improvement is relative to a near-chance R4.0 baseline and does not establish
+absolute external usefulness. Aggregate-only JSON:
+`results/external_eval_pherc0841.json`.
+
+### R4.0 diagnostics on PHerc0841 and 2D fragments fallback (diagnostic only)
+
+R4.0 on PHerc0841 was near chance (`LIM-20`); post-hoc CPU checks found no cache,
+alignment or spacing defect, while CT orientation/preparation and the untested
+“air response” hypothesis remain residual risks
+(`results/external_eval_pherc0841_r4_0_diagnostics.json`, `LIM-20`). The 2D
+exposed-surface fragments fallback (`LIM-21`) is diagnostic only and not
+comparable to the 3D CT model.
+
+## Real R4.0 results (PHerc1667 internal validation, unchanged)
 
 Bars show per-seed scores; whiskers show the per-seed 95 % spatial block-bootstrap
 CI (marginal, not paired between arms):
@@ -225,8 +310,9 @@ and is refused inside the package; never redistribute that panel.
    audit, sensitivity evaluator, paired block-bootstrap analysis and comparison
    scripts are included with CPU tests and offline release checks.
 4. **Explicit limitations and negatives.** Internal single-scroll validation,
-   in-sample threshold selection, high-prevalence sensitivity tiles, and R4.1
-   not being reported are documented rather than hidden.
+   in-sample threshold selection, high-prevalence sensitivity tiles, the partial
+   R4.1 status, and the pre-registered `NOT_ESTABLISHED` PHerc0841 external
+   decision are documented rather than hidden.
 
 ### Why it can help read the scrolls
 
@@ -242,7 +328,7 @@ building block toward reading, **not** a demonstration of readable letters.
 | :--- | :--- |
 | `README.md` | Entry point, real results, quick start, limits, license. |
 | `TECHNICAL_REPORT.md` | Method, data governance, validation protocol, results, reproduction. |
-| `LIMITATIONS_AND_NEGATIVES.md` | Numbered limits (`LIM-01`…`LIM-17`) and non-claims. |
+| `LIMITATIONS_AND_NEGATIVES.md` | Numbered limits (`LIM-01`…`LIM-22`) and non-claims. |
 | `SUBMISSION_GUIDE.md` | Publication/submission checklist and ready-to-paste English form text (French guide). |
 | `FINAL_SUBMISSION_DOSSIER.md` | Dossier final vérifié : règles et dates officielles, liens publics, champs exacts du formulaire, texte à coller et checklist. |
 | `DISCORD_POST.md` | Draft community post (not sent). |
@@ -254,10 +340,17 @@ building block toward reading, **not** a demonstration of readable letters.
 | `results/r4_0_ensemble_validation.json` | Local follow-up: 3-seed mean-probability ensemble metrics, paired spatial block bootstrap and category diagnostic. |
 | `results/r4_0_cheap_improvement_tests.json` | Post-v1.0.0 negative follow-up (published in v1.0.1): mirror TTA, label smoothing, Dice+BCE and larger view context, plus seeds 27/42 fine-tune follow-up; no change adopted (`LIM-16`). |
 | `results/r4_0_surface3d2d_variant.json` | Post-v1.0.0 negative follow-up (published in v1.0.1): surface 3D→2D depth-aggregated variant with dense R4.0 pseudo-labels; rejected (`LIM-17`). |
-| `results/weights_verification.json` | CPU synthetic forward and bitwise source-equivalence report. |
-| `results/r4_1_status.json` | Explicit statement that R4.1 is not reported in this snapshot. |
-| `results/figures/*.svg` | Aggregate-only SVG figures (4) regenerated from result JSON. |
-| `weights/r4_0_seed{13,27,42}_teacher.pt` | Compact inference-only EMA teacher weights (97.7 MiB each). |
+| `results/weights_verification.json` | CPU synthetic forward and bitwise source-equivalence report for all 6 weights. |
+| `results/r4_1_status.json` | R4.1 status: partial 2/3 seeds, exploratory only, no weights, no promotion claim. |
+| `results/r4_1_partial_summary.json` | R4.1 partial 2-seed exploratory aggregates. |
+| `results/r4_2_config.json` | Sanitized extract of the R4.2 pre-registered configuration (`config_sha256` field = SHA-256 `5760d43b…` of the original private config, not of this sanitized extract). |
+| `results/r4_2_3seed_summary.json` | R4.2 per-seed and aggregate metrics, counts, pre-registered success verdict, hashes and exported-weight records. |
+| `results/external_eval_pherc0841.json` | Pre-registered zero-shot PHerc0841 external evaluation, paired bootstrap and decision (`NOT_ESTABLISHED`). |
+| `results/external_eval_pherc0841_r4_0_diagnostics.json` | Aggregate-only post-hoc diagnostics of the R4.0 PHerc0841 baseline. |
+| `results/external_eval_fragments_2d_diagnostic.json` | Secondary 2D fragments fallback (diagnostic only, not holdout). |
+| `results/figures/*.svg` | Aggregate-only SVG figures (6) regenerated from result JSON. |
+| `weights/r4_0_seed{13,27,42}_teacher.pt` | Unchanged compact inference-only R4.0 EMA teacher weights (97.7 MiB each). |
+| `weights/r4_2_seed{13,27,42}_teacher.pt` | New verified R4.2 EMA teacher weights (97.7 MiB each; 128³ input view). |
 | `code/experiments/island1/` | Frozen source snapshot of training, evaluation, aggregators, audits and tests. |
 | `code/vendor/vesuvius/` | Vendored public `stos` model/data/inference modules used by the scripts. |
 | `repro/` | Offline verifier, weight smoke test, figure/result builders, single-tile qualitative script, 3-seed ensemble evaluation script, requirements, sealing script. |
@@ -267,21 +360,21 @@ building block toward reading, **not** a demonstration of readable letters.
 ## Quick start (CPU only, no scan access)
 
 The `.pt` weight files are excluded from git to keep the repository small (each
-is below 100 MiB). From a fresh clone, first download the three weights from the
-repository's [Releases page](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.1)
+is below 100 MiB). From a fresh clone of v1.1.0, first download the six weights
+from the repository's [v1.1.0 Releases page](https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.1.0)
 into `weights/` (or see `weights/README.md`), then install the CPU dependencies
 and verify:
 
 ```bash
-# 1. Put r4_0_seed13_teacher.pt, r4_0_seed27_teacher.pt and r4_0_seed42_teacher.pt in weights/
-#    Option with GitHub CLI: gh release download v1.0.1 --dir weights --pattern 'r4_0_seed*_teacher.pt'
+# 1. Download the 3 unchanged R4.0 and 3 new R4.2 teacher weights into weights/
+#    Option with GitHub CLI: gh release download v1.1.0 --dir weights --pattern 'r4_*_teacher.pt'
 python -m pip install -r repro/requirements-cpu.txt
 python repro/verify_release.py
 python repro/smoke_weights_cpu.py --weights-dir weights
 ```
 
 Expected: `RELEASE_VERIFY_PASS` and `WEIGHTS_VERIFICATION_PASS`. The release
-verifier checks every file listed in the manifest, including the three weights;
+verifier checks every file listed in the manifest, including all six weights;
 `verify_release.py` fails with a clear missing-file message if they were not
 downloaded first.
 
@@ -291,7 +384,7 @@ downloaded first.
 python repro/build_figures.py
 ```
 
-This reads only the sanitized result JSON files and rewrites the four SVG figures
+This reads only the sanitized result JSON files and rewrites the six SVG figures
 deterministically. Re-seal checksums with `python repro/seal_manifest.py` after
 any intentional edit.
 
@@ -312,6 +405,9 @@ with torch.inference_mode():
     field = model(ct, valid, spacing)  # [1, 48, 24, 24, 24]
 print(tuple(field.shape), bool(torch.isfinite(field).all()))
 ```
+
+For the R4.2 weights use a `128³` input view (same code and spacing): the
+synthetic output shape is `[1, 48, 32, 32, 32]`.
 
 For inference on a public CT volume, the vendored upstream
 `vesuvius.ink_detection.stos.infer` CLI accepts the exported checkpoint with
@@ -340,19 +436,25 @@ These results are an **internal validation on one scroll (PHerc1667)**, with
 3 seeds, on sparse labeled points, not a holdout and not a cross-scroll test.
 `best_f0_5` threshold selection is optimistic; the secondary patch-size numbers
 use high-prevalence top-ink tiles and are not comparable to the primary result.
-The model is a seed-only baseline; the pre-registered seed+grown R4.1 follow-up
-is not yet complete and no R4.1 gain is claimed. The post-v1.0.0 3-seed ensemble test
-is incremental over the single-seed mean but below the best single seed 27
-(no ensemble gain claimed), and aggregate category means show weak separation
-of ink from `no_ink`/`verso_fibre` (raw probabilities are not calibrated).
-Post-v1.0.0 cheap improvement tests (mirror TTA, label smoothing, Dice+BCE, larger view
-context) gave no robust gain and nothing was adopted (`LIM-16`); a post-v1.0.0 surface
-3D→2D depth-aggregated variant trained on dense R4.0 pseudo-labels was also
-clearly negative (`LIM-17`). No
-clean public external baseline comparison is claimed: the public `stos` model
-saw the PHerc1667 validation scribbles during its 6-scroll training. No readable
-text, letter, sentence or scroll-level prize claim is made. See
-`LIMITATIONS_AND_NEGATIVES.md`.
+R4.2 meets its pre-registered **internal** success criterion but remains
+single-scroll PHerc1667 internal validation (not holdout, not cross-scroll, not
+readable text). R4.1 is partial (2 of 3 seeds), exploratory only, with no weights
+and no promotion claim (`LIM-18`). On PHerc0841, the pre-registered external
+decision is **NOT_ESTABLISHED**: R4.2 directionally improves AP over the
+near-chance R4.0 baseline (+0.0235 [0.0081; 0.0401], 3/3 segments positive) but
+the pooled ΔAUROC 95 % CI lower bound is −0.0006 and absolute external
+performance remains near chance (`LIM-20`). The 2D fragments fallback is
+diagnostic only (`LIM-21`). The post-v1.0.0 3-seed ensemble test is incremental
+over the single-seed mean but below the best single seed 27 (no ensemble gain
+claimed), and aggregate category means show weak separation of ink from
+`no_ink`/`verso_fibre` (raw probabilities are not calibrated). Post-v1.0.0
+cheap improvement tests (mirror TTA, label smoothing, Dice+BCE, larger view
+context) gave no robust gain and nothing was adopted (`LIM-16`); a post-v1.0.0
+surface 3D→2D depth-aggregated variant trained on dense R4.0 pseudo-labels was
+also clearly negative (`LIM-17`). The public `stos` model saw the PHerc1667
+validation scribbles during its 6-scroll training, so no clean comparison to it
+is claimed. No readable text, letter, sentence or scroll-level prize claim is
+made. See `LIMITATIONS_AND_NEGATIVES.md`.
 
 ## License and data terms
 
@@ -390,8 +492,13 @@ and cite this package by its repository URL:
 - FAQ: <https://vesuviuschallenge.org/faq>
 - December 2026 deadline: **2026-12-31 23:59 Pacific** = **2027-01-01 07:59 UTC** = **2027-01-01 08:59 CET**.
 - Public repository: <https://github.com/toskaman/vesuvius-progress-2026-island1-r4>.
-- Release v1.0.1 with the post-v1.0.0 additions and the three weight assets
-  (identical to v1.0.0):
+- Current public release: v1.1.0 (published 2026-12-21 UTC) with the R4.2
+  results/weights, R4.1 partial status, PHerc0841 external evaluation
+  (`NOT_ESTABLISHED`), and the six weight assets (three unchanged R4.0 + three
+  new R4.2):
+  <https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.1.0>.
+- Previous releases: v1.0.1 with the post-v1.0.0 additions and the three R4.0
+  weight assets (identical to v1.0.0):
   <https://github.com/toskaman/vesuvius-progress-2026-island1-r4/releases/tag/v1.0.1>.
 - Official form: [December 2026 Progress Prizes](https://docs.google.com/forms/d/e/1FAIpQLSf79zOCx905RYLP0LnlKZpOrlQfCu1oI7hApFwiQAPDJSwiew/viewform); fields and exact paste text in `FINAL_SUBMISSION_DOSSIER.md`.
 - **No prize submission has been sent automatically.** The author must submit
